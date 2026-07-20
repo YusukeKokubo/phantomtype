@@ -113,7 +113,7 @@ const writingYearGroups = [...writingByYear.entries()]
 
     <!-- Personal -->
     <section class="py-8 border-t border-border">
-      <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-6">Personal</h2>
+      <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-6">Personal work</h2>
       <div class="max-w-3xl mx-auto px-4">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {personalEntries.map((entry) => (
@@ -125,9 +125,13 @@ const writingYearGroups = [...writingByYear.entries()]
                 class="block focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
-                  {entry.image && (
+                  {entry.image ? (
                     <div class="w-full aspect-video overflow-hidden bg-surface-variant">
                       <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
+                    </div>
+                  ) : entry.imageText && (
+                    <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
+                      <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
                     </div>
                   )}
                   <div class="p-4 flex flex-col gap-2 flex-1">
@@ -141,9 +145,13 @@ const writingYearGroups = [...writingByYear.entries()]
             ) : (
               <div>
                 <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden">
-                  {entry.image && (
+                  {entry.image ? (
                     <div class="w-full aspect-video overflow-hidden bg-surface-variant">
                       <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
+                    </div>
+                  ) : entry.imageText && (
+                    <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
+                      <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
                     </div>
                   )}
                   <div class="p-4 flex flex-col gap-2 flex-1">

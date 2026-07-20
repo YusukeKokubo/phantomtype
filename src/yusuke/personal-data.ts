@@ -16,4 +16,9 @@ export const personalEntries: GalleryEntry[] = [
     url: "https://phantomtype.com/",
     image: "/ogkyoto.jpg",
   },
+  {
+    title: "macOS向けの日本語IME",
+    url: "https://github.com/YusukeKokubo/keynaco",
+    imageText: "Keynaco",
+  },
 ]
