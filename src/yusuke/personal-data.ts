@@ -2,6 +2,11 @@ import type { GalleryEntry } from "../../@types/About"
 
 export const personalEntries: GalleryEntry[] = [
   {
+    title: "地脈 Earthveins — 都市と地形をつなぐ 3D 地球クイズ",
+    url: "https://earthveins.phantomtype.com/",
+    image: "/yusuke/earthveins.jpg",
+  },
+  {
     title: "Fitbit Sense/Versa3向けの時計盤",
     url: "https://github.com/YusukeKokubo/fitbit-watchface-analog",
     image: "/yusuke/phantomtype-watchface.png",
