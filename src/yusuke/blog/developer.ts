@@ -7,6 +7,12 @@ const developerPlatformInfo = {
 
 export const developerEntries: BlogEntry[] = [
   {
+    date: "2026-08-17",
+    title: "PdMのいないプロダクト開発",
+    url: "https://developer.leaner.co.jp/entry/202608-product-management-without-manager",
+    ...developerPlatformInfo,
+  },
+  {
     date: "2025-10-24",
     title: "マネージャーゼロでマネジメントする組織",
     url: "https://developer.leaner.co.jp/entry/20251024-manager-zero-organization",
