@@ -34,7 +34,7 @@ npm run deploy       # 型チェック → ビルド → Cloudflare へデプロ
   - `content.config.ts` - コレクション定義（glob loader + Zod スキーマ）
   - `styles/` - Tailwind CSS 入力ファイル（`input.css`）
   - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
-    - `CareerStrip.astro` - キャリア表示
+    - `CareerList.astro` - キャリアの一覧（開閉式）
     - `personal-data.ts` - パーソナルのデータ（TS 配列）
     - `blog.ts` - 外部ブログ記事のデータ（日付・タイトル・URL を1行で追加する。新しいサイトは `icons` にも登録する）
     - `utils.ts` - 日付整形
@@ -67,7 +67,7 @@ Astro のファイルベースルーティング（`src/pages/`）:
 
 ### Content Collections（career）
 
-`src/content/career/*.md` に MD ファイルを追加するだけで career タブに表示される。フロントマター:
+`src/content/career/*.md` に MD ファイルを追加するだけでキャリアの一覧に表示される。フロントマター:
 
 ```yaml
 ---
@@ -75,14 +75,14 @@ date: "YYYY-MM-DD"       # 開始日（必須）
 endDate: "YYYY-MM-DD"    # 終了日（省略可、"Now" で現在）
 title: "会社名"           # 表示タイトル（必須）
 image: "/yusuke/xxx.webp" # ロゴ画像パス（省略可）
-color: "#RRGGBB"          # カードのアクセントカラー（省略可）
+color: "#RRGGBB"          # カード左端の線の色（省略可）
 ---
-本文（マークダウン、必須。帯をクリックするとモーダルに表示される）
+本文（マークダウン、必須。一覧の行を開くと表示される）
 ```
 
 ### Yusuke ページの構造
 
-`yusuke.astro` が `getCollection()` でビルド時に career / notes を取得し、`personal-data.ts` と `blog.ts` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
+`CareerList.astro` が career を、`yusuke.astro` が notes を `getCollection()` でビルド時に取得し、`personal-data.ts` と `blog.ts` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
 
 ### URL エンコーディング
 

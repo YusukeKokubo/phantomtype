@@ -1,22 +1,12 @@
 ---
-import { getCollection, render } from "astro:content"
+import { getCollection } from "astro:content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog"
-import CareerStrip from "../yusuke/CareerStrip.astro"
+import CareerList from "../yusuke/CareerList.astro"
 import { personalEntries } from "../yusuke/personal-data"
 import { formatYearMonth } from "../yusuke/utils"
 
 const today = new Date()
-
-const careers = await Promise.all(
-  (await getCollection("career"))
-    .sort((a, b) => a.data.date.localeCompare(b.data.date))
-    .map(async (entry) => ({
-      ...entry.data,
-      modalId: `career-detail-${entry.data.date}`,
-      Content: (await render(entry)).Content,
-    })),
-)
 
 // Writing: blog (external) + notes (internal) unified timeline
 const notes = (await getCollection("notes")).map((entry) => ({
@@ -59,7 +49,7 @@ const writingYearGroups = [...writingByYear]
     <!-- Career -->
     <section class="py-8 border-t border-border">
       <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-2">Career</h2>
-      <CareerStrip entries={careers} />
+      <CareerList />
     </section>
 
     <!-- Personal -->
@@ -153,38 +143,6 @@ const writingYearGroups = [...writingByYear]
     </section>
   </main>
 
-  <!-- Pre-rendered career detail content for modals -->
-  {careers.map(({ modalId, Content }) => (
-    <div id={modalId} hidden>
-      <div class="p-6 prose dark:prose-invert max-w-none">
-        <Content />
-      </div>
-    </div>
-  ))}
-
-  <!-- Modal dialog -->
-  <dialog
-    id="yusuke-modal"
-    class="backdrop:bg-black/50 backdrop:backdrop-blur-sm rounded-lg shadow-lg bg-background border border-border p-2 w-[95%] md:w-2/3 m-auto"
-  >
-    <div class="flex flex-col h-full max-h-[90vh]">
-      <div class="flex items-center justify-between p-6 border-b border-border">
-        <h2 id="yusuke-modal-title" class="text-2xl font-light text-foreground"></h2>
-        <button
-          id="yusuke-modal-close"
-          type="button"
-          class="text-text-secondary hover:text-foreground transition-colors"
-          aria-label="閉じる"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-      <div id="yusuke-modal-body" class="flex-1 overflow-y-auto h-max"></div>
-    </div>
-  </dialog>
-
   <script>
     import { getRelativeTime } from "../yusuke/utils"
 
@@ -192,35 +150,5 @@ const writingYearGroups = [...writingByYear]
     for (const el of document.querySelectorAll<HTMLTimeElement>("time[data-relative]")) {
       el.textContent = getRelativeTime(el.dateTime)
     }
-
-    const modal = document.getElementById("yusuke-modal") as HTMLDialogElement
-    const modalTitle = document.getElementById("yusuke-modal-title")!
-    const modalBody = document.getElementById("yusuke-modal-body")!
-
-    function closeModal() {
-      modal.style.opacity = "0"
-      modal.style.transform = "scale(0.95)"
-      setTimeout(() => {
-        modal.close()
-        setTimeout(() => {
-          modal.style.opacity = ""
-          modal.style.transform = ""
-        }, 50)
-      }, 200)
-    }
-
-    for (const btn of document.querySelectorAll<HTMLElement>("[data-modal-id]")) {
-      btn.addEventListener("click", () => {
-        modalTitle.textContent = btn.dataset.modalTitle!
-        modalBody.innerHTML = document.getElementById(btn.dataset.modalId!)!.innerHTML
-        for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
-        modal.showModal()
-      })
-    }
-
-    document.getElementById("yusuke-modal-close")!.addEventListener("click", closeModal)
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal()
-    })
   </script>
 </BaseLayout>
