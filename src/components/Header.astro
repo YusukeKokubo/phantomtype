@@ -10,7 +10,7 @@ const { city, cities } = Astro.props
 ---
 
 <nav
-  class="flex px-5 w-full justify-between bg-surface"
+  class="flex px-5 w-full justify-between bg-surface md:sticky md:top-0 md:z-20"
   aria-label="メインナビゲーション"
 >
   <div class="mt-2">
@@ -40,3 +40,12 @@ const { city, cities } = Astro.props
     }
   </div>
 </nav>
+
+<style is:global>
+  /* ページ内リンクの移動先が、固定したヘッダーに隠れないようにする */
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 3.5rem;
+    }
+  }
+</style>
