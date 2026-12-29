@@ -40,7 +40,7 @@ npm run generatePics
   - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
     - `CareerStrip.astro` - キャリア表示
     - `personal-data.ts` - パーソナルのデータ（TS 配列）
-    - `blog/` - 外部ブログ記事のデータ（TS 配列）
+    - `blog.ts` - 外部ブログ記事のデータ（日付・タイトル・URL を1行で追加する。新しいサイトは `icons` にも登録する）
     - `utils.ts` - 日付整形
 - `@types/` - TypeScript 型定義
 - `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
@@ -91,7 +91,7 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 
 ### Yusuke ページの構造
 
-`yusuke.astro` が `getCollection()` でビルド時に career / notes を取得し、`personal-data.ts` と `blog/` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
+`yusuke.astro` が `getCollection()` でビルド時に career / notes を取得し、`personal-data.ts` と `blog.ts` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
 
 ### URL エンコーディング
 
