@@ -1,9 +1,9 @@
 ---
-import { getImage, Image } from "astro:assets"
+import { Image } from "astro:assets"
 import Header from "../../../components/Header.astro"
 import BaseLayout from "../../../layouts/BaseLayout.astro"
 import { calcSize } from "../../../lib/calc-size"
-import { DETAIL_WIDTHS, OGP_WIDTH } from "../../../lib/image-config"
+import { DETAIL_WIDTHS } from "../../../lib/image-config"
 import { cities, type Photo } from "../../../lib/photos"
 
 export function getStaticPaths() {
@@ -31,20 +31,12 @@ const { city } = Astro.params
 const name = photo.filename.substring(0, photo.filename.indexOf("."))
 const exif = photo.exif
 const { width, height } = calcSize(exif, 1920, 1080)
-
-const og = await getImage({
-  src: photo.image,
-  width: OGP_WIDTH,
-  format: "webp",
-})
 ---
 
 <BaseLayout
   title={`${name} | ${city.toUpperCase()} | PHANTOM TYPE`}
   description={`${city} ${name}の写真`}
-  ogImage={og.src}
-  ogImageWidth={String(width)}
-  ogImageHeight={String(height)}
+  ogImage={photo.image}
 >
   <Header city={city} cities={cities} />
   <main id="main-content" class="px-4 py-3 flex flex-col gap-3">

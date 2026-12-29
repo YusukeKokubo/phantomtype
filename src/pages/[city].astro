@@ -1,10 +1,8 @@
 ---
-import { getImage } from "astro:assets"
 import CityNav from "../components/CityNav.astro"
 import Header from "../components/Header.astro"
 import PhotoCard from "../components/PhotoCard.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
-import { OGP_WIDTH } from "../lib/image-config"
 import { type City, cities } from "../lib/photos"
 
 export function getStaticPaths() {
@@ -20,18 +18,12 @@ interface Props {
 
 const { cityData } = Astro.props
 const { city } = Astro.params
-
-const og = await getImage({
-  src: cityData.cover.image,
-  width: OGP_WIDTH,
-  format: "webp",
-})
 ---
 
 <BaseLayout
   title={`${city.toUpperCase()} | PHANTOM TYPE`}
   description={`${city} の写真ギャラリー`}
-  ogImage={og.src}
+  ogImage={cityData.cover.image}
 >
   <div class="flex flex-col gap-8 mb-8">
     <Header city={city} cities={cities} />
