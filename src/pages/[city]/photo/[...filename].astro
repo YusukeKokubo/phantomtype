@@ -59,7 +59,8 @@ const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
   <main id="main-content" class="px-4 py-3 flex flex-col gap-3">
     <nav aria-label="ナビゲーション" class="flex items-center justify-between">
       <a
-        href={`/${city}`}
+        id="nav-back"
+        href={`/${city}#${encodeURIComponent(photo.filename)}`}
         class="text-text-secondary hover:text-foreground text-lg uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         ← {city}
@@ -97,7 +98,10 @@ const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
     </nav>
 
     <article>
-      <div class="relative overflow-hidden mx-auto w-max max-w-full">
+      <div
+        class="relative overflow-hidden mx-auto"
+        style={`aspect-ratio: ${width} / ${height}; width: min(100%, 1920px, calc((100svh - 11rem) * ${width / height}))`}
+      >
         {
           photo.lqip && (
             <div
@@ -114,7 +118,9 @@ const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
           width={width}
           height={height}
           alt={`${city} ${name}の写真`}
-          class="relative w-auto h-auto max-w-full max-h-[calc(100svh-11rem)] mx-auto block"
+          loading="eager"
+          fetchpriority="high"
+          class="relative w-full h-full block"
           transition:name={`photo-${photo.filename}`}
           {...(photo.lqip ? { "data-lqip": "" } : {})}
           onload={photo.lqip ? "this.dataset.lqipLoaded = ''" : undefined}
@@ -187,10 +193,7 @@ const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
   document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") document.getElementById("nav-prev")?.click()
     else if (e.key === "ArrowRight") document.getElementById("nav-next")?.click()
-  })
-
-  document.querySelectorAll<HTMLImageElement>("img[data-lqip]").forEach((img) => {
-    if (img.complete) img.dataset.lqipLoaded = ""
+    else if (e.key === "Escape") document.getElementById("nav-back")?.click()
   })
 </script>
 </BaseLayout>

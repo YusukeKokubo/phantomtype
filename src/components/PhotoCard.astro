@@ -16,15 +16,14 @@ const { photo, city, priority = false } = Astro.props
 const name = photo.filename.substring(0, photo.filename.indexOf("."))
 const e = photo.exif!
 const { width, height } = calcSize(e, 1000, 1000)
-const photoUrl = `/${city}/photo/${encodeURIComponent(photo.filename)}`
+const photoId = encodeURIComponent(photo.filename)
 const image = await loadImage(photo.url)
 ---
 
 <a
-  href={photoUrl}
-  class="block relative h-max cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 break-inside-avoid mb-3"
-  data-filename={photo.filename}
-  data-lqip={photo.lqip}
+  id={photoId}
+  href={`/${city}/photo/${photoId}`}
+  class="block relative h-max cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 break-inside-avoid mb-3 scroll-mt-4"
   aria-label={`${city} ${name}の写真を見る`}
   role="listitem"
 >

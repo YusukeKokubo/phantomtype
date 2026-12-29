@@ -47,8 +47,6 @@ const allPics = cityData.locations
   .flatMap((loc) => loc.pics)
   .filter((p) => p.exif)
   .sort(byDatetime)
-
-const dialogPhotos = allPics.map(({ lqip: _, ...photo }) => photo)
 ---
 
 <BaseLayout
@@ -68,21 +66,4 @@ const dialogPhotos = allPics.map(({ lqip: _, ...photo }) => photo)
     </main>
     <CityNav city={city} cities={cities} />
   </div>
-
-  <div id="gallery-data" hidden set:text={JSON.stringify({ city, photos: dialogPhotos })} />
 </BaseLayout>
-
-<script>
-  import { PhotoDialog } from "../components/PhotoDialog"
-  import type { Photo } from "../../@types/Photo"
-
-  document.querySelectorAll<HTMLImageElement>("img[data-lqip]").forEach((img) => {
-    if (img.complete) img.dataset.lqipLoaded = ""
-  })
-
-  const { city, photos } = JSON.parse(document.getElementById("gallery-data")!.textContent!) as {
-    city: string
-    photos: Photo[]
-  }
-  new PhotoDialog(photos, city)
-</script>
