@@ -3,7 +3,6 @@ import { Image } from "astro:assets"
 import Header from "../../../components/Header.astro"
 import BaseLayout from "../../../layouts/BaseLayout.astro"
 import { calcSize } from "../../../lib/calc-size"
-import { DETAIL_WIDTHS } from "../../../lib/image-config"
 import { cities, type Photo } from "../../../lib/photos"
 
 export function getStaticPaths() {
@@ -30,6 +29,17 @@ const { city } = Astro.params
 
 const exif = photo.exif
 const { width, height } = calcSize(exif, 1920, 1080)
+
+const details = [
+  ["場所", photo.location],
+  ["撮影日時", photo.takenAt],
+  ["カメラ", `${exif.Make} ${exif.Model}`],
+  ["レンズ", exif.LensModel],
+  ["絞り", exif.FNumber],
+  ["焦点距離", `${exif.FocalLength} (${exif.FocalLengthIn35mmFormat} mm)`],
+  ["シャッター速度", `${exif.ExposureTime}S`],
+  ["ISO", `ISO ${exif.ISO}`],
+]
 ---
 
 <BaseLayout
@@ -43,7 +53,7 @@ const { width, height } = calcSize(exif, 1920, 1080)
       <a
         id="nav-back"
         href={`/${city}#${encodeURIComponent(photo.filename)}`}
-        class="text-text-secondary hover:text-foreground text-lg uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+        class="text-text-secondary hover:text-foreground text-lg uppercase"
       >
         ← {city}
       </a>
@@ -53,7 +63,7 @@ const { width, height } = calcSize(exif, 1920, 1080)
             <a
               id="nav-prev"
               href={`/${city}/photo/${encodeURIComponent(prevPhoto.filename)}`}
-              class="text-text-secondary hover:text-foreground text-lg focus-visible:outline-2 focus-visible:outline-offset-2"
+              class="text-text-secondary hover:text-foreground text-lg"
               aria-label="前の写真"
             >
               ←
@@ -67,7 +77,7 @@ const { width, height } = calcSize(exif, 1920, 1080)
             <a
               id="nav-next"
               href={`/${city}/photo/${encodeURIComponent(nextPhoto.filename)}`}
-              class="text-text-secondary hover:text-foreground text-lg focus-visible:outline-2 focus-visible:outline-offset-2"
+              class="text-text-secondary hover:text-foreground text-lg"
               aria-label="次の写真"
             >
               →
@@ -91,7 +101,7 @@ const { width, height } = calcSize(exif, 1920, 1080)
         />
         <Image
           src={photo.image}
-          widths={[...DETAIL_WIDTHS]}
+          widths={[1200, 1920]}
           sizes="(max-width: 1920px) 100vw, 1920px"
           width={width}
           height={height}
@@ -112,58 +122,16 @@ const { width, height } = calcSize(exif, 1920, 1080)
         <table class="w-full">
           <caption class="sr-only">EXIF メタデータ</caption>
           <tbody>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                場所
-              </th>
-              <td class="text-foreground">{photo.location}</td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                撮影日時
-              </th>
-              <td class="text-foreground">{photo.takenAt}</td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                カメラ
-              </th>
-              <td class="text-foreground">
-                {exif.Make} {exif.Model}
-              </td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                レンズ
-              </th>
-              <td class="text-foreground">{exif.LensModel}</td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                絞り
-              </th>
-              <td class="text-foreground">{exif.FNumber}</td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                焦点距離
-              </th>
-              <td class="text-foreground">
-                {exif.FocalLength} ({exif.FocalLengthIn35mmFormat} mm)
-              </td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                シャッター速度
-              </th>
-              <td class="text-foreground">{exif.ExposureTime}S</td>
-            </tr>
-            <tr class="border-b border-border">
-              <th scope="row" class="text-text-secondary text-right pr-4">
-                ISO
-              </th>
-              <td class="text-foreground">ISO {exif.ISO}</td>
-            </tr>
+            {
+              details.map(([label, value]) => (
+                <tr class="border-b border-border">
+                  <th scope="row" class="text-text-secondary text-right pr-4">
+                    {label}
+                  </th>
+                  <td class="text-foreground">{value}</td>
+                </tr>
+              ))
+            }
           </tbody>
         </table>
       </section>

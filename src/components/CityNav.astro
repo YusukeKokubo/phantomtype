@@ -20,7 +20,7 @@ const { city, cities } = Astro.props
       .map((c) => (
         <a
           href={`/${c.city}`}
-          class="relative focus-visible:outline-2 focus-visible:outline-offset-2"
+          class="relative"
           aria-label={`${c.city.toUpperCase()} の写真を見る`}
         >
           <Image

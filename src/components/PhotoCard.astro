@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets"
 import { calcSize } from "../lib/calc-size"
-import { GALLERY_WIDTHS } from "../lib/image-config"
 import type { Photo } from "../lib/photos"
 
 interface Props {
@@ -20,7 +19,7 @@ const photoId = encodeURIComponent(photo.filename)
 <a
   id={photoId}
   href={`/${city}/photo/${photoId}`}
-  class="block relative h-max cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 break-inside-avoid mb-3 scroll-mt-4"
+  class="block relative h-max cursor-pointer hover:opacity-90 transition-opacity break-inside-avoid mb-3 scroll-mt-4"
   aria-label={`${city} ${photo.name}の写真を見る`}
   role="listitem"
 >
@@ -32,7 +31,7 @@ const photoId = encodeURIComponent(photo.filename)
     />
     <Image
       src={photo.image}
-      widths={[...GALLERY_WIDTHS]}
+      widths={[800, 1200]}
       sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       width={width}
       height={height}

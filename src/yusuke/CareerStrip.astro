@@ -41,7 +41,9 @@ function buildRow(rowEntries: CareerEntry[]): RowData {
   const rowStartYear = new Date(rowEntries[0]!.date).getFullYear()
   const lastEntry = rowEntries[rowEntries.length - 1]!
   const lastEndDate =
-    !lastEntry.endDate || lastEntry.endDate === "Now" ? today : new Date(lastEntry.endDate)
+    !lastEntry.endDate || lastEntry.endDate === "Now"
+      ? today
+      : new Date(lastEntry.endDate)
   const rowEndYear = lastEndDate.getFullYear() + 1
   const totalM = (rowEndYear - rowStartYear) * 12
 
@@ -81,7 +83,12 @@ function buildRow(rowEntries: CareerEntry[]): RowData {
   const yearMarkers: YearMarker[] = keyYears.map((year, i, arr) => ({
     year,
     leftPct: pct((year - rowStartYear) * 12),
-    transform: i === 0 ? "translateX(0)" : i === arr.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+    transform:
+      i === 0
+        ? "translateX(0)"
+        : i === arr.length - 1
+          ? "translateX(-100%)"
+          : "translateX(-50%)",
   }))
 
   return { yearMarkers, entrySegs }
@@ -121,7 +128,7 @@ const rows = [buildRow(entries.slice(0, half)), buildRow(entries.slice(half))]
                     type="button"
                     data-modal-title={entry.title}
                     data-modal-id={entry.modalId}
-                    class="relative w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 py-2 overflow-hidden hover:brightness-110 transition-brightness cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+                    class="relative w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 py-2 overflow-hidden hover:brightness-110 transition-brightness cursor-pointer"
                   >
                     <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
                     {entry.image ? (
@@ -148,7 +155,7 @@ const rows = [buildRow(entries.slice(0, half)), buildRow(entries.slice(half))]
                 type="button"
                 data-modal-title={entry.title}
                 data-modal-id={entry.modalId}
-                class="flex items-center gap-2 text-sm cursor-pointer hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2"
+                class="flex items-center gap-2 text-sm cursor-pointer hover:opacity-80 transition-opacity"
               >
                 <div class="w-2.5 h-2.5 rounded-full shrink-0" style={`background-color: ${color}`} />
                 <span class="font-medium text-foreground">{entry.title}</span>

@@ -2,7 +2,6 @@
 import { getImage } from "astro:assets"
 import type { ImageMetadata } from "astro"
 import "../styles/input.css"
-import { OGP_WIDTH } from "../lib/image-config"
 
 export interface Props {
   title?: string
@@ -19,7 +18,7 @@ const {
 const og = ogImage
   ? await getImage({
       src: ogImage,
-      width: Math.min(OGP_WIDTH, ogImage.width),
+      width: Math.min(1200, ogImage.width),
       format: "webp",
     })
   : { src: "/ogkyoto.jpg", attributes: { width: 1200, height: 630 } }

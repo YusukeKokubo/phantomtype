@@ -1,13 +1,6 @@
 {
   "files": {
-    "includes": [
-      "src/**",
-      "!!src/yusuke",
-      "!!src/components",
-      "!**/*.md",
-      "!!**/node_modules",
-      "!!**/.astro"
-    ]
+    "includes": ["src/**", "!**/*.md"]
   },
   "formatter": {
     "indentStyle": "space",

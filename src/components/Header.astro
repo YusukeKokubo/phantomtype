@@ -31,7 +31,7 @@ const { city, cities } = Astro.props
           aria-current={c.city === city ? "page" : undefined}
         >
           <span
-            class={`text-lg uppercase ${c.city === city ? "text-foreground" : "text-text-secondary"} hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2`}
+            class={`text-lg uppercase ${c.city === city ? "text-foreground" : "text-text-secondary"} hover:text-foreground`}
           >
             {c.city}
           </span>

@@ -1,4 +1,5 @@
 // 新しい順に並べる。サイト名とアイコンは URL のホスト名から決まる
+// biome-ignore format: 1記事を1行で書く
 const articles = [
   { date: "2026-08-17", title: "PdMのいないプロダクト開発", url: "https://developer.leaner.co.jp/entry/202608-product-management-without-manager" },
   { date: "2025-10-24", title: "マネージャーゼロでマネジメントする組織", url: "https://developer.leaner.co.jp/entry/20251024-manager-zero-organization" },
