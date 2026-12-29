@@ -121,7 +121,7 @@ export class PhotoDialog {
   }
 
   private render(index: number): void {
-    const photo = this.photos[index]
+    const photo = this.photos[index]!
     const exif = photo.exif!
     const { width, height } = calcSize(exif, 1920, 1080)
 
@@ -169,7 +169,7 @@ export class PhotoDialog {
   }
 
   private photoUrl(index: number): string {
-    return `/${this.city}/photo/${encodeURIComponent(this.photos[index].filename)}`
+    return `/${this.city}/photo/${encodeURIComponent(this.photos[index]!.filename)}`
   }
 
   private readonly handlePopState = (e: PopStateEvent): void => {

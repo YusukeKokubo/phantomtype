@@ -6,6 +6,7 @@
       "!!src/legacy",
       "!!src/yusuke",
       "!!src/components",
+      "!**/*.md",
       "!!**/node_modules",
       "!!**/.astro"
     ]
