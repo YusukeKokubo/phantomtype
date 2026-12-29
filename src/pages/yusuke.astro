@@ -1,10 +1,26 @@
 ---
 import { getCollection } from "astro:content"
+import ThemeMenu from "../components/ThemeMenu"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog"
-import CareerList from "../yusuke/CareerList.astro"
-import { personalEntries } from "../yusuke/personal-data"
-import { formatYearMonth } from "../yusuke/utils"
+import YusukeTabs from "../yusuke/YusukeTabs"
+
+const formatMonth = (date: string) => date.slice(0, 7).replace("-", ".")
+
+const careers = (await getCollection("career"))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .map(({ id, data, rendered }) => ({
+    id,
+    title: data.title,
+    period: `${formatMonth(data.date)} – ${data.endDate ? formatMonth(data.endDate) : "現在"}`,
+    url: data.url,
+    image: data.image,
+    color: data.color,
+    html: (rendered?.html ?? "").replaceAll(
+      '<a href="http',
+      '<a target="_blank" rel="noopener" href="http',
+    ),
+  }))
 
 const today = new Date()
 
@@ -33,7 +49,8 @@ const writingYearGroups = [...writingByYear]
 >
   <main id="main-content">
     <!-- Profile -->
-    <div class="max-w-3xl mx-auto px-8 pt-16 pb-8">
+    <div class="relative max-w-3xl mx-auto px-8 pt-16 pb-8">
+      <div class="absolute top-4 right-6"><ThemeMenu client:load /></div>
       <p>
         <img
           src="/yusuke/jikokuten.png"
@@ -46,109 +63,8 @@ const writingYearGroups = [...writingByYear]
       <p>Love cats 🐈 and photography 📷.</p>
     </div>
 
-    <!-- Career -->
-    <section class="py-8 border-t border-border">
-      <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-2">Career</h2>
-      <CareerList />
-    </section>
-
-    <!-- Personal -->
-    <section class="py-8 border-t border-border">
-      <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-6">Personal work</h2>
-      <div class="max-w-3xl mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {personalEntries.map((entry) => (
-            <a
-              href={entry.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block"
-            >
-              <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
-                {entry.image ? (
-                  <div class="w-full aspect-video overflow-hidden bg-surface-variant">
-                    <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
-                  </div>
-                ) : entry.imageText && (
-                  <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
-                    <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
-                  </div>
-                )}
-                <div class="p-4 flex flex-col gap-2 flex-1">
-                  <div class="font-medium text-lg">{entry.title}</div>
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Blog / Writing -->
-    <section id="notes" class="py-8 border-t border-border">
-      <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-6">Writing</h2>
-      <div class="max-w-3xl mx-auto py-2 px-4 flex flex-col gap-8">
-        {writingYearGroups.map(({ year, items, isRecent }) => (
-          <details open={isRecent} class="group">
-            <summary class="flex items-center gap-2 cursor-pointer list-none mb-6 [&::-webkit-details-marker]:hidden">
-              <h3 class="text-2xl font-bold text-foreground">{year}</h3>
-              <svg class="w-5 h-5 text-text-secondary transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </summary>
-            <div class="relative">
-              <div class="absolute left-4 top-0 bottom-0 w-0.5 border-l border-dashed border-border" />
-              <div class="space-y-8">
-                {items.map((item) => (
-                  <div class="relative flex items-start gap-4">
-                    <div class="relative z-10 shrink-0">
-                      <div class="w-8 h-8 rounded-full bg-background flex items-center justify-center shadow-md border-2 border-background p-1.5">
-                        {item.platform ? (
-                          <img src={item.platform.icon} alt={item.platform.name} class="w-full h-full" />
-                        ) : (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-full h-full text-text-secondary">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-                    <div class="flex-1 min-w-0 pt-1">
-                      <div class="text-sm text-text-secondary mb-3">
-                        {item.platform ? (
-                          <><strong class="font-semibold">{item.platform.name}</strong> に投稿しました</>
-                        ) : (
-                          "メモ"
-                        )}
-                        {" "}<time datetime={item.date} data-relative />
-                      </div>
-                      <div class="bg-surface border border-border rounded shadow-md hover:shadow-lg transition-shadow max-w-md">
-                        <a
-                          href={item.url}
-                          target={item.platform && "_blank"}
-                          rel={item.platform && "noopener noreferrer"}
-                          class="block p-4 hover:opacity-80 transition-opacity"
-                        >
-                          <div class="text-sm font-medium text-text-muted mb-1">{formatYearMonth(item.date)}</div>
-                          <div class="font-semibold text-foreground">{item.title}</div>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </details>
-        ))}
-      </div>
-    </section>
+    <div class="max-w-3xl mx-auto px-4 pb-16">
+      <YusukeTabs client:load careers={careers} years={writingYearGroups} />
+    </div>
   </main>
-
-  <script>
-    import { getRelativeTime } from "../yusuke/utils"
-
-    // ビルド時に計算すると日がたつにつれてずれるため、開いた時点の日付で計算する
-    for (const el of document.querySelectorAll<HTMLTimeElement>("time[data-relative]")) {
-      el.textContent = getRelativeTime(el.dateTime)
-    }
-  </script>
 </BaseLayout>

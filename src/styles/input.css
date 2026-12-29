@@ -1,35 +1,122 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 @plugin "@tailwindcss/typography";
+
+@custom-variant dark {
+  &:where([data-color-scheme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-color-scheme="system"] *) {
+      @slot;
+    }
+  }
+}
 
 /* stylelint-disable-next-line at-rule-no-unknown */
 @theme {
-  /* Light Theme Colors */
-  --color-background: #ffffff;
-  --color-foreground: #1c1a1a;
-  --color-surface: #f5f5f5;
-  --color-surface-variant: #e5e5e5;
-  --color-border: #d4d4d4;
-  --color-text-primary: #1c1a1a;
-  --color-text-secondary: #6b7280;
+  --color-background: light-dark(#ffffff, #121212);
+  --color-foreground: light-dark(#1c1a1a, #ffffff);
+  --color-surface: light-dark(#f5f5f5, #1e1e1e);
+  --color-surface-variant: light-dark(#e5e5e5, #2a2a2a);
+  --color-border: light-dark(#d4d4d4, #404040);
+  --color-text-primary: light-dark(#1c1a1a, #ffffff);
+  --color-text-secondary: light-dark(#6b7280, #d1d5db);
   --color-text-muted: #9ca3af;
-  --color-surface-overlay: rgb(245 245 245 / 0.5);
+  --color-surface-overlay: light-dark(
+    rgb(245 245 245 / 0.5),
+    rgb(30 30 30 / 0.5)
+  );
 
   /* Font */
   --font-body: Helvetica, "Noto Sans JP", sans-serif;
 }
 
-/* Dark Theme Colors */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #121212;
-    --color-foreground: #ffffff;
-    --color-surface: #1e1e1e;
-    --color-surface-variant: #2a2a2a;
-    --color-border: #404040;
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #d1d5db;
-    --color-text-muted: #9ca3af;
-    --color-surface-overlay: rgb(30 30 30 / 0.5);
+/* 配色の切り替え（ThemeMenu が html の属性を書き換える） */
+:root {
+  color-scheme: light dark;
+
+  &[data-color-scheme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-color-scheme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* ui-sdk の既定の見た目をサイトの配色に合わせる */
+  --ui-background: var(--color-background);
+  --ui-foreground: var(--color-foreground);
+  --ui-muted: var(--color-surface);
+  --ui-muted-foreground: var(--color-text-secondary);
+  --ui-border: var(--color-border);
+  --ui-radius: 0.5rem;
+  --ui-font-size: 0.875rem;
+  --ui-font-sans: var(--font-body);
+}
+
+/* web.css は素の a と code にも見た目を付けるため、サイト全体に及ばないよう打ち消す */
+@layer components {
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  code {
+    padding: 0;
+    background: none;
+  }
+
+  [data-slot="accordion"] {
+    max-width: none;
+    border-top: 0;
+  }
+
+  [data-slot="tabs-panel"] {
+    font-size: inherit;
+  }
+}
+
+/* 写真の列数（Gallery の設定） */
+.photo-columns {
+  columns: 1;
+
+  @media (width >= 48rem) {
+    columns: 2;
+  }
+
+  @media (width >= 64rem) {
+    columns: 3;
+  }
+
+  [data-photo-size="large"] & {
+    columns: 1;
+  }
+
+  [data-photo-size="small"] & {
+    columns: 2;
+
+    @media (width >= 48rem) {
+      columns: 4;
+    }
+
+    @media (width >= 64rem) {
+      columns: 5;
+    }
+  }
+}
+
+[data-slot="accordion-panel"] {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+
+  &:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height 0.2s ease;
   }
 }
 

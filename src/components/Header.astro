@@ -1,5 +1,7 @@
 ---
 import type { City } from "../lib/photos"
+import CityMenu from "./CityMenu"
+import ThemeMenu from "./ThemeMenu"
 
 interface Props {
   city: string
@@ -10,34 +12,40 @@ const { city, cities } = Astro.props
 ---
 
 <nav
-  class="flex px-5 w-full justify-between bg-surface md:sticky md:top-0 md:z-20"
+  class="flex px-5 w-full items-center justify-between bg-surface md:sticky md:top-0 md:z-20"
   aria-label="メインナビゲーション"
 >
-  <div class="mt-2">
+  <div>
     <a href="/" aria-label="トップページへ戻る">
       <img
-        class="inline align-baseline w-8 mr-1"
+        class="inline align-baseline w-8 mr-1 invert dark:invert-0"
         src="/logomark-white.svg"
         alt="PHANTOM TYPE ロゴ"
       />
       <span class="hidden md:inline leading-loose text-2xl">PHANTOM TYPE</span>
     </a>
   </div>
-  <div class="flex flex-col md:flex-row md:gap-4 items-center justify-center">
-    {
-      cities.map((c) => (
-        <a
-          href={`/${c.city}`}
-          aria-current={c.city === city ? "page" : undefined}
-        >
-          <span
-            class={`text-lg uppercase ${c.city === city ? "text-foreground" : "text-text-secondary"} hover:text-foreground`}
+  <div class="flex items-center gap-4">
+    <div class="hidden md:flex gap-4">
+      {
+        cities.map((c) => (
+          <a
+            href={`/${c.city}`}
+            aria-current={c.city === city ? "page" : undefined}
           >
-            {c.city}
-          </span>
-        </a>
-      ))
-    }
+            <span
+              class={`text-lg uppercase ${c.city === city ? "text-foreground" : "text-text-secondary"} hover:text-foreground`}
+            >
+              {c.city}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <div class="md:hidden">
+      <CityMenu client:load city={city} cities={cities.map((c) => c.city)} />
+    </div>
+    <ThemeMenu client:load />
   </div>
 </nav>
 

@@ -18,7 +18,12 @@
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
+    "@astrojs/solid-js": "^8.0.1",
+    "@solidjs/web": "^2.0.6",
     "@tailwindcss/typography": "^0.5.20",
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/solid": "^0.1.0-beta.26",
+    "solid-js": "^2.0.6",
     "tailwindcss": "^4.3.5"
   },
   "overrides": {

@@ -138,6 +138,12 @@ const details = [
     </article>
   </main>
 <script>
+  // 一覧のビューアを開いたまま再読み込みした場合、戻る操作では URL だけが変わるため、読み込み直す
+  const photoPath = location.pathname
+  window.addEventListener("popstate", () => {
+    if (location.pathname !== photoPath) location.reload()
+  })
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") document.getElementById("nav-prev")?.click()
     else if (e.key === "ArrowRight") document.getElementById("nav-next")?.click()

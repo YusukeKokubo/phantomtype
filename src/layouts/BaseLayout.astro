@@ -1,6 +1,8 @@
 ---
 import { getImage } from "astro:assets"
+import { preferencesScript } from "@ui-sdk/core"
 import type { ImageMetadata } from "astro"
+import { colorScheme } from "../lib/preferences"
 import "../styles/input.css"
 
 export interface Props {
@@ -26,12 +28,14 @@ const resolvedOgImage = new URL(og.src, Astro.site).href
 const resolvedOgUrl = new URL(Astro.url.pathname, Astro.site).href
 ---
 
-<html lang="ja">
+<html lang="ja" data-color-scheme="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="black" />
     <title>{title}</title>
+    <!-- 保存した配色を、最初の描画の前に適用する -->
+    <script is:inline set:html={preferencesScript([colorScheme])} />
     <meta name="description" content={description} />
 
     <!-- Open Graph -->
