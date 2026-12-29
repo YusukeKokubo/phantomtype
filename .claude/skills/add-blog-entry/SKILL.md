@@ -5,7 +5,7 @@ description: yusuke ページの blog タイムラインに内部メモ（Markdo
 
 # add-blog-entry
 
-`src/content/notes/` に Markdown ファイルを作成し、yusuke ページの blog タブに表示されるメモを追加する。
+`src/content/notes/` に Markdown ファイルを作成し、yusuke ページの Writing の欄に表示されるメモを追加する。
 
 ## フロー
 
