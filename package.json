@@ -12,7 +12,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run typecheck && npm run build && wrangler deploy",
     "lint": "biome check",
     "lint:fix": "biome check --fix --unsafe",
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
