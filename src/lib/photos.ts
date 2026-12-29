@@ -1,11 +1,44 @@
+import type { ImageMetadata } from "astro"
 import ExifReader from "exifreader"
 import sharp from "sharp"
-import type { City, Exif, Photo } from "../../@types/Photo"
 
-const files = Object.keys(
-  import.meta.glob("/src/assets/pics/*/*/*.{jpg,JPG,jpeg,JPEG}"),
+export type Exif = {
+  ImageWidth: number
+  ImageLength: number
+  Make: string
+  Model: string
+  DateTimeOriginal: string
+  FNumber: string
+  FocalLength: string
+  FocalLengthIn35mmFormat: number
+  ISO: number
+  ExposureTime: string
+  LensModel: string
+}
+
+export type Photo = {
+  filename: string
+  city: string
+  location: string
+  image: ImageMetadata
+  lqip: string
+  exif: Exif
+}
+
+export type City = {
+  city: string
+  /** 都市のサムネイルと OGP に使う写真 */
+  cover: Photo
+  /** 撮影日時の古い順 */
+  photos: Photo[]
+}
+
+const images = import.meta.glob<ImageMetadata>(
+  "/src/assets/pics/*/*/*.{jpg,JPG,jpeg,JPEG}",
+  { eager: true, import: "default" },
 )
-if (files.length === 0) throw new Error("src/assets/pics に写真がありません")
+if (Object.keys(images).length === 0)
+  throw new Error("src/assets/pics に写真がありません")
 
 async function readExif(path: string): Promise<Exif | null> {
   const { exif, file } = await ExifReader.load(path, {
@@ -22,8 +55,7 @@ async function readExif(path: string): Promise<Exif | null> {
     Make: exif.Make?.description ?? "",
     Model: exif.Model?.description ?? "",
     DateTimeOriginal: exif.DateTimeOriginal?.description ?? "",
-    LensMake: exif.LensMake?.description ?? "",
-    LensModel: exif.LensModel?.description ?? "",
+    LensModel: (exif.LensModel?.description ?? "").replace(/\0/g, ""),
     FocalLength: exif.FocalLength?.description ?? "",
     FocalLengthIn35mmFormat: Number.parseInt(
       exif.FocalLengthIn35mmFilm?.description ?? "0",
@@ -44,30 +76,27 @@ async function createLqip(path: string): Promise<string> {
   return `data:image/webp;base64,${buffer.toString("base64")}`
 }
 
-const photos: Photo[] = await Promise.all(
-  files.map(async (url) => {
-    const [city, location, filename] = url.split("/").slice(-3) as [
-      string,
-      string,
-      string,
-    ]
-    const path = `.${url}`
-    const [exif, lqip] = await Promise.all([readExif(path), createLqip(path)])
-    return { filename, city, location, url, exif, lqip }
-  }),
-)
+const photos = (
+  await Promise.all(
+    Object.entries(images).map(async ([url, image]) => {
+      const [city, location, filename] = url.split("/").slice(-3) as [
+        string,
+        string,
+        string,
+      ]
+      const path = `.${url}`
+      const [exif, lqip] = await Promise.all([readExif(path), createLqip(path)])
+      return exif && { filename, city, location, image, exif, lqip }
+    }),
+  )
+).filter((p) => p !== null)
 
-export const cities: City[] = [...new Set(photos.map((p) => p.city))].map(
-  (city) => {
-    const inCity = photos.filter((p) => p.city === city)
-    return {
-      city,
-      locations: [...new Set(inCity.map((p) => p.location))].map(
-        (location) => ({
-          location,
-          pics: inCity.filter((p) => p.location === location),
-        }),
-      ),
-    }
-  },
+export const cities: City[] = [...Map.groupBy(photos, (p) => p.city)].map(
+  ([city, inCity]) => ({
+    city,
+    cover: inCity[0]!,
+    photos: inCity.toSorted((a, b) =>
+      a.exif.DateTimeOriginal < b.exif.DateTimeOriginal ? -1 : 1,
+    ),
+  }),
 )

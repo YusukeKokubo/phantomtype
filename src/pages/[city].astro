@@ -1,21 +1,17 @@
 ---
 import { getImage } from "astro:assets"
-import type { City, Photo } from "../../@types/Photo"
 import CityNav from "../components/CityNav.astro"
 import Header from "../components/Header.astro"
 import PhotoCard from "../components/PhotoCard.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { OGP_WIDTH } from "../lib/image-config"
-import { loadImage } from "../lib/images"
-import { cities } from "../lib/photos"
+import { type City, cities } from "../lib/photos"
 
 export function getStaticPaths() {
-  return cities
-    .filter((c) => c.city !== "yusuke")
-    .map((cityData) => ({
-      params: { city: cityData.city },
-      props: { cityData },
-    }))
+  return cities.map((cityData) => ({
+    params: { city: cityData.city },
+    props: { cityData },
+  }))
 }
 
 interface Props {
@@ -25,39 +21,24 @@ interface Props {
 const { cityData } = Astro.props
 const { city } = Astro.params
 
-const examplePic = cityData.locations[0]?.pics[0]
-let ogImage: string | undefined
-if (examplePic) {
-  const exampleImage = await loadImage(examplePic.url)
-  const og = await getImage({
-    src: exampleImage,
-    width: OGP_WIDTH,
-    format: "webp",
-  })
-  ogImage = og.src
-}
-
-function byDatetime(a: Photo, b: Photo): number {
-  return b.exif!.DateTimeOriginal < a.exif!.DateTimeOriginal ? 1 : -1
-}
-
-const allPics = cityData.locations
-  .flatMap((loc) => loc.pics)
-  .filter((p) => p.exif)
-  .sort(byDatetime)
+const og = await getImage({
+  src: cityData.cover.image,
+  width: OGP_WIDTH,
+  format: "webp",
+})
 ---
 
 <BaseLayout
   title={`${city.toUpperCase()} | PHANTOM TYPE`}
   description={`${city} の写真ギャラリー`}
-  ogImage={ogImage}
+  ogImage={og.src}
 >
   <div class="flex flex-col gap-8 mb-8">
     <Header city={city} cities={cities} />
     <main id="main-content" class="px-1 py-4">
       <h1 class="text-4xl text-center uppercase mb-6">{city}</h1>
       <div class="columns-1 md:columns-2 lg:columns-3 gap-3" role="list">
-        {allPics.map((p, index) => (
+        {cityData.photos.map((p, index) => (
           <PhotoCard photo={p} city={city} priority={index === 0} />
         ))}
       </div>

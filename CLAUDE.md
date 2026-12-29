@@ -30,7 +30,7 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
   - `pages/` - ファイルベースルーティング（`.astro` ファイル）
   - `layouts/` - 共通レイアウト（`BaseLayout.astro` が OGP・フォント・Tailwind を管理）
   - `components/` - 共通 Astro コンポーネント
-  - `content/` - Content Collections（career / values / notes の MD ファイル）
+  - `content/` - Content Collections（career / notes の MD ファイル）
   - `content.config.ts` - コレクション定義（glob loader + Zod スキーマ）
   - `styles/` - Tailwind CSS 入力ファイル（`input.css`）
   - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
@@ -38,7 +38,6 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
     - `personal-data.ts` - パーソナルのデータ（TS 配列）
     - `blog.ts` - 外部ブログ記事のデータ（日付・タイトル・URL を1行で追加する。新しいサイトは `icons` にも登録する）
     - `utils.ts` - 日付整形
-- `@types/` - TypeScript 型定義
 - `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
 - `public/` - 静的アセット
 - `astro.config.mjs` - Astro 設定ファイル（`site` が OGP の絶対 URL に使われる）
@@ -59,14 +58,14 @@ Astro のファイルベースルーティング（`src/pages/`）:
 ### データフロー
 
 1. 写真ファイルを `src/assets/pics/[city]/[location]/[filename].jpg` に配置
-2. `src/lib/photos.ts` がビルド時に EXIF と LQIP を抽出
+2. `src/lib/photos.ts` がビルド時に EXIF と LQIP を抽出し、都市ごとに撮影日時順で並べる（型もこのファイルにある）
 3. `[city].astro` / `[city]/photo/[...filename].astro` が `src/lib/photos.ts` のデータからページを作り、`<Image>` で WebP/AVIF をビルド時生成
 4. `npm run build` で Astro ビルドを実行し、`dist/` に HTML + 最適化画像を出力
 5. `wrangler deploy` で Cloudflare Workers Assets にアップロード
 
 **注意**: macOS は日本語ファイル名を NFD 形式で保存する場合がある。Cloudflare Workers Assets は NFC の URL でマッチングするため、NFD ファイル名は本番環境で 500 エラーになる。写真追加後はデプロイ前に NFC を確認: `python3 -c "import os,unicodedata; [print(n) for r,d,f in os.walk('src/assets/pics') for n in d+f if n != unicodedata.normalize('NFC',n)]"` (出力なしなら OK)
 
-### Content Collections（career / values）
+### Content Collections（career）
 
 `src/content/career/*.md` に MD ファイルを追加するだけで career タブに表示される。フロントマター:
 
@@ -78,10 +77,8 @@ title: "会社名"           # 表示タイトル（必須）
 image: "/yusuke/xxx.webp" # ロゴ画像パス（省略可）
 color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 ---
-本文（マークダウン）
+本文（マークダウン、必須。帯をクリックするとモーダルに表示される）
 ```
-
-`src/content/values/values.md` は現在どのページにも表示していない。
 
 ### Yusuke ページの構造
 

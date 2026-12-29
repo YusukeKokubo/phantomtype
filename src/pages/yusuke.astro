@@ -1,6 +1,5 @@
 ---
 import { getCollection, render } from "astro:content"
-import type { TimelineEntry } from "../../@types/About"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog"
 import CareerStrip from "../yusuke/CareerStrip.astro"
@@ -9,70 +8,28 @@ import { formatYearMonth, getRelativeTime } from "../yusuke/utils"
 
 const today = new Date()
 
-const careerCollectionEntries = await getCollection("career")
-const sorted = careerCollectionEntries.sort((a, b) =>
-  b.data.date.localeCompare(a.data.date),
-)
-
-const careerEntries: TimelineEntry[] = sorted.map((entry) => ({
-  date: entry.data.date,
-  endDate: entry.data.endDate,
-  title: entry.data.title,
-  image: entry.data.image,
-  color: entry.data.color,
-}))
-
-const careerDetails = await Promise.all(
-  sorted
-    .filter((entry) => entry.body)
+const careers = await Promise.all(
+  (await getCollection("career"))
+    .sort((a, b) => a.data.date.localeCompare(b.data.date))
     .map(async (entry) => ({
+      ...entry.data,
       modalId: `career-detail-${entry.data.date}`,
-      title: entry.data.title,
-      date: entry.data.date,
       Content: (await render(entry)).Content,
     })),
 )
 
-const modalIds: Record<string, string> = Object.fromEntries(
-  careerDetails.map((d) => [`${d.date}-${d.title}`, d.modalId]),
-)
-
 // Writing: blog (external) + notes (internal) unified timeline
-type WritingItem =
-  | { kind: "note"; date: string; title: string; slug: string }
-  | {
-      kind: "blog"
-      date: string
-      title: string
-      url: string
-      platformName: string
-      iconImage: string
-    }
-
-const notesCollectionEntries = await getCollection("notes")
-const noteItems: WritingItem[] = notesCollectionEntries.map((entry) => ({
-  kind: "note",
-  date: entry.data.date,
-  title: entry.data.title,
+const notes = (await getCollection("notes")).map((entry) => ({
+  kind: "note" as const,
+  ...entry.data,
   slug: entry.id,
 }))
+const blogs = blogEntries.map((entry) => ({ kind: "blog" as const, ...entry }))
 
-const blogItems: WritingItem[] = blogEntries.map((entry) => ({
-  kind: "blog",
-  date: entry.date,
-  title: entry.title,
-  url: entry.url,
-  platformName: entry.platformName,
-  iconImage: entry.iconImage,
-}))
-
-const writingByYear = new Map<string, WritingItem[]>()
-for (const item of [...noteItems, ...blogItems]) {
-  const year = item.date.substring(0, 4)
-  if (!writingByYear.has(year)) writingByYear.set(year, [])
-  writingByYear.get(year)!.push(item)
-}
-const writingYearGroups = [...writingByYear.entries()]
+const writingByYear = Map.groupBy([...notes, ...blogs], (item) =>
+  item.date.substring(0, 4),
+)
+const writingYearGroups = [...writingByYear]
   .map(([year, items]) => ({
     year,
     isRecent: parseInt(year, 10) >= today.getFullYear() - 3,
@@ -103,7 +60,7 @@ const writingYearGroups = [...writingByYear.entries()]
     <!-- Career -->
     <section class="py-8 border-t border-border">
       <h2 class="max-w-3xl mx-auto px-8 text-xl font-semibold text-foreground mb-2">Career</h2>
-      <CareerStrip entries={careerEntries} modalIds={modalIds} />
+      <CareerStrip entries={careers} />
     </section>
 
     <!-- Personal -->
@@ -199,7 +156,7 @@ const writingYearGroups = [...writingByYear.entries()]
   </main>
 
   <!-- Pre-rendered career detail content for modals -->
-  {careerDetails.map(({ modalId, Content }) => (
+  {careers.map(({ modalId, Content }) => (
     <div id={modalId} hidden>
       <div class="p-6 prose dark:prose-invert max-w-none">
         <Content />

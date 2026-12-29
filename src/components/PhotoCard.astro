@@ -1,9 +1,8 @@
 ---
 import { Image } from "astro:assets"
-import type { Photo } from "../../@types/Photo"
 import { calcSize } from "../lib/calc-size"
 import { GALLERY_WIDTHS } from "../lib/image-config"
-import { loadImage } from "../lib/images"
+import type { Photo } from "../lib/photos"
 
 interface Props {
   photo: Photo
@@ -14,10 +13,9 @@ interface Props {
 const { photo, city, priority = false } = Astro.props
 
 const name = photo.filename.substring(0, photo.filename.indexOf("."))
-const e = photo.exif!
+const e = photo.exif
 const { width, height } = calcSize(e, 1000, 1000)
 const photoId = encodeURIComponent(photo.filename)
-const image = await loadImage(photo.url)
 ---
 
 <a
@@ -28,17 +26,13 @@ const image = await loadImage(photo.url)
   role="listitem"
 >
   <div class="relative overflow-hidden">
-    {
-      photo.lqip && (
-        <div
-          class="absolute inset-0 bg-cover bg-center scale-110 blur-lg"
-          style={`background-image: url(${photo.lqip})`}
-          aria-hidden="true"
-        />
-      )
-    }
+    <div
+      class="absolute inset-0 bg-cover bg-center scale-110 blur-lg"
+      style={`background-image: url(${photo.lqip})`}
+      aria-hidden="true"
+    />
     <Image
-      src={image}
+      src={photo.image}
       widths={[...GALLERY_WIDTHS]}
       sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       width={width}
@@ -48,8 +42,8 @@ const image = await loadImage(photo.url)
       loading={priority ? "eager" : "lazy"}
       fetchpriority={priority ? "high" : "auto"}
       class="relative w-full h-auto block"
-      {...(photo.lqip ? { "data-lqip": "" } : {})}
-      onload={photo.lqip ? "this.dataset.lqipLoaded = ''" : undefined}
+      data-lqip=""
+      onload="this.dataset.lqipLoaded = ''"
     />
   </div>
   <div class="p-2 text-xs font-light text-foreground absolute bottom-0 bg-surface-overlay">
@@ -58,7 +52,7 @@ const image = await loadImage(photo.url)
       <span class="mb-0">{e.DateTimeOriginal}</span>
       <div class="flex gap-2">
         <span>{e.Make} {e.Model}</span>
-        <span>{e.LensModel.replace(/\0/g, "")}</span>
+        <span>{e.LensModel}</span>
       </div>
       <div class="flex gap-2">
         <span>{e.FocalLength}</span>

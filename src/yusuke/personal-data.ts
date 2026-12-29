@@ -1,6 +1,4 @@
-import type { GalleryEntry } from "../../@types/About"
-
-export const personalEntries: GalleryEntry[] = [
+export const personalEntries = [
   {
     title: "地脈 Earthveins — 都市と地形をつなぐ 3D 地球クイズ",
     url: "https://earthveins.phantomtype.com/",

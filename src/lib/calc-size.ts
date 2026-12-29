@@ -1,17 +1,13 @@
-import type { Exif } from "../../@types/Photo"
+import type { Exif } from "./photos"
 
 /**
  * Fit image dimensions within a bounding box while preserving aspect ratio.
  */
 export function calcSize(
-  exif: Exif | null | undefined,
+  exif: Exif,
   maxWidth: number,
   maxHeight: number,
 ): { width: number; height: number } {
-  if (!exif) {
-    return { width: maxWidth, height: maxHeight }
-  }
-
   const width = exif.ImageWidth
   const height = exif.ImageLength
   const aspectRatio = width / height

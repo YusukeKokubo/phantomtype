@@ -12,11 +12,6 @@ const careerCollection = defineCollection({
   }),
 })
 
-const valuesCollection = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/values" }),
-  schema: z.object({}),
-})
-
 const notesCollection = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/notes" }),
   schema: z.object({
@@ -27,6 +22,5 @@ const notesCollection = defineCollection({
 
 export const collections = {
   career: careerCollection,
-  values: valuesCollection,
   notes: notesCollection,
 }
