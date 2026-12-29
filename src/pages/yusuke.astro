@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog"
 import CareerStrip from "../yusuke/CareerStrip.astro"
 import { personalEntries } from "../yusuke/personal-data"
-import { formatYearMonth, getRelativeTime } from "../yusuke/utils"
+import { formatYearMonth } from "../yusuke/utils"
 
 const today = new Date()
 
@@ -20,13 +20,12 @@ const careers = await Promise.all(
 
 // Writing: blog (external) + notes (internal) unified timeline
 const notes = (await getCollection("notes")).map((entry) => ({
-  kind: "note" as const,
   ...entry.data,
-  slug: entry.id,
+  url: `/yusuke/notes/${entry.id}`,
+  platform: undefined,
 }))
-const blogs = blogEntries.map((entry) => ({ kind: "blog" as const, ...entry }))
 
-const writingByYear = Map.groupBy([...notes, ...blogs], (item) =>
+const writingByYear = Map.groupBy([...notes, ...blogEntries], (item) =>
   item.date.substring(0, 4),
 )
 const writingYearGroups = [...writingByYear]
@@ -114,8 +113,8 @@ const writingYearGroups = [...writingByYear]
                   <div class="relative flex items-start gap-4">
                     <div class="relative z-10 shrink-0">
                       <div class="w-8 h-8 rounded-full bg-background flex items-center justify-center shadow-md border-2 border-background p-1.5">
-                        {item.kind === "blog" ? (
-                          <img src={item.iconImage} alt={item.platformName} class="w-full h-full" />
+                        {item.platform ? (
+                          <img src={item.platform.icon} alt={item.platform.name} class="w-full h-full" />
                         ) : (
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-full h-full text-text-secondary">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
@@ -125,24 +124,23 @@ const writingYearGroups = [...writingByYear]
                     </div>
                     <div class="flex-1 min-w-0 pt-1">
                       <div class="text-sm text-text-secondary mb-3">
-                        {item.kind === "blog" ? (
-                          <span><strong class="font-semibold">{item.platformName}</strong>{" "}に投稿しました {getRelativeTime(item.date)}</span>
+                        {item.platform ? (
+                          <><strong class="font-semibold">{item.platform.name}</strong> に投稿しました</>
                         ) : (
-                          <span>メモ {getRelativeTime(item.date)}</span>
+                          "メモ"
                         )}
+                        {" "}<time datetime={item.date} data-relative />
                       </div>
                       <div class="bg-surface border border-border rounded shadow-md hover:shadow-lg transition-shadow max-w-md">
-                        {item.kind === "blog" ? (
-                          <a href={item.url} target="_blank" rel="noopener noreferrer" class="block p-4 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2">
-                            <div class="text-sm font-medium text-text-muted mb-1">{formatYearMonth(item.date)}</div>
-                            <div class="font-semibold text-foreground">{item.title}</div>
-                          </a>
-                        ) : (
-                          <a href={`/yusuke/notes/${item.slug}`} class="block p-4 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2">
-                            <div class="text-sm font-medium text-text-muted mb-1">{formatYearMonth(item.date)}</div>
-                            <div class="font-semibold text-foreground">{item.title}</div>
-                          </a>
-                        )}
+                        <a
+                          href={item.url}
+                          target={item.platform && "_blank"}
+                          rel={item.platform && "noopener noreferrer"}
+                          class="block p-4 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                          <div class="text-sm font-medium text-text-muted mb-1">{formatYearMonth(item.date)}</div>
+                          <div class="font-semibold text-foreground">{item.title}</div>
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -188,6 +186,13 @@ const writingYearGroups = [...writingByYear]
   </dialog>
 
   <script>
+    import { getRelativeTime } from "../yusuke/utils"
+
+    // ビルド時に計算すると日がたつにつれてずれるため、開いた時点の日付で計算する
+    for (const el of document.querySelectorAll<HTMLTimeElement>("time[data-relative]")) {
+      el.textContent = getRelativeTime(el.dateTime)
+    }
+
     const modal = document.getElementById("yusuke-modal") as HTMLDialogElement
     const modalTitle = document.getElementById("yusuke-modal-title")!
     const modalBody = document.getElementById("yusuke-modal-body")!

@@ -75,8 +75,8 @@ const icons: Record<string, string> = {
 }
 
 export const blogEntries = articles.map((article) => {
-  const platformName = new URL(article.url).host
-  const iconImage = icons[platformName]
-  if (!iconImage) throw new Error(`アイコンが未登録のサイトです: ${article.url}`)
-  return { ...article, platformName, iconImage }
+  const name = new URL(article.url).host
+  const icon = icons[name]
+  if (!icon) throw new Error(`アイコンが未登録のサイトです: ${article.url}`)
+  return { ...article, platform: { name, icon } }
 })
