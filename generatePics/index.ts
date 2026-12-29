@@ -3,10 +3,10 @@
 // 例: src/assets/pics/kyoto/kyoto1.jpg -> public/pics.json -> url: "/src/assets/pics/kyoto/..."
 // 画像を読み込んだときにexifを解析してメタ情報としてjsonを生成する
 
-const fs = require("node:fs")
-const path = require("node:path")
+import fs from "node:fs"
+import path from "node:path"
 
-import * as ExifReader from "exifreader"
+import ExifReader from "exifreader"
 import sharp from "sharp"
 import type { Exif, Photo } from "../@types/Photo"
 
@@ -25,7 +25,7 @@ async function generateLqip(filePath: string): Promise<string | undefined> {
 }
 
 async function picsDataGenerator() {
-  const dirPath = path.join(__dirname, "../src/assets/pics")
+  const dirPath = path.join(import.meta.dirname, "../src/assets/pics")
   const cityDirs = fs.readdirSync(dirPath)
   const cities = cityDirs.filter((d: string) =>
     fs.statSync(path.join(dirPath, d)).isDirectory(),
@@ -68,7 +68,7 @@ async function picsDataGenerator() {
     }),
   )
   const json = JSON.stringify(result)
-  fs.writeFileSync(path.join(__dirname, "../public/pics.json"), json)
+  fs.writeFileSync(path.join(import.meta.dirname, "../public/pics.json"), json)
 }
 
 const readDir = (dirPath: string) => {

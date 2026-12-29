@@ -29,18 +29,15 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
   - `pages/` - ファイルベースルーティング（`.astro` ファイル）
   - `layouts/` - 共通レイアウト（`BaseLayout.astro` が OGP・フォント・Tailwind を管理）
   - `components/` - 共通 Astro コンポーネント
-  - `content/` - Content Collections（career / values の MD ファイル）
+  - `content/` - Content Collections（career / values / notes の MD ファイル）
   - `content.config.ts` - コレクション定義（glob loader + Zod スキーマ）
   - `middleware.ts` - トレイリングスラッシュの 301 リダイレクト（dev のみ有効）
   - `styles/` - Tailwind CSS 入力ファイル（`input.css`）
-  - `yusuke/` - Yusuke ページの React Island コンポーネント群
-    - `client/` - React コンポーネント・コンテンツデータ
-      - `YusukeApp.tsx` - Island のルートコンポーネント（props でデータ受け取り）
-      - `content/career/` - キャリアの UI コンポーネント（`CareerContent.tsx`）
-      - `content/values/` - バリューの UI コンポーネント（`ValuesContent.tsx`）
-      - `content/personal/` - パーソナルのデータ・UI（TS 配列のまま）
-      - `content/blog/` - ブログのデータ・UI（TS 配列のまま）
-  - `legacy/` - 旧 Hono 実装の退避先（型チェック対象外）
+  - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
+    - `CareerStrip.astro` / `Timeline.astro` - キャリア表示
+    - `personal-data.ts` - パーソナルのデータ（TS 配列）
+    - `blog/` - 外部ブログ記事のデータ（TS 配列）
+    - `utils.ts` - 日付整形・Markdown 変換
 - `@types/` - TypeScript 型定義
 - `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
 - `public/` - 静的アセット
@@ -55,7 +52,7 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
 Astro のファイルベースルーティング（`src/pages/`）:
 
 - `index.astro` → `/` — ホームページ（都市選択）
-- `yusuke.astro` → `/yusuke` — About ページ（React Island）
+- `yusuke.astro` → `/yusuke` — About ページ
 - `[city].astro` → `/:city` — 都市ギャラリーページ（`getStaticPaths` で `pics.json` から生成）
 - `[city]/photo/[...filename].astro` → `/:city/photo/:filename` — 写真詳細・EXIF ページ
 - `404.astro` → カスタム 404
@@ -89,9 +86,9 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 
 values は `src/content/values/values.md` の本文がそのまま表示される（フロントマター不要）。
 
-### Yusuke ページの Islands 構造
+### Yusuke ページの構造
 
-`yusuke.astro` が `getCollection()` でビルド時にデータを取得 → `<YusukeApp client:load ...>` に props として渡す。React コンポーネントはクライアント側でハイドレート。blog・personal タブは引き続き TS 配列のまま（Content Collections 化は非ゴール）。
+`yusuke.astro` が `getCollection()` でビルド時に career / notes を取得し、`personal-data.ts` と `blog/` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
 
 ### URL エンコーディング
 
@@ -101,7 +98,6 @@ values は `src/content/values/values.md` の本文がそのまま表示され�
 ### 技術的詳細
 
 - **Astro**: SSG（`output: 'static'`）、`trailingSlash: 'never'`、View Transitions 有効
-- **React Islands**: `@astrojs/react`、インタラクティブ部分のみ `client:load`
 - **Tailwind CSS v4**: `@tailwindcss/vite` を Vite プラグインとして使用（`vite.plugins` に設定）
 - **日本語ファイル名対応**: 日本語のファイル名やディレクトリ名が使用可能
 - **EXIF 自動抽出**: `generatePics/` スクリプトが抽出し `pics.json` に保存
@@ -113,4 +109,4 @@ values は `src/content/values/values.md` の本文がそのまま表示され�
 - **フォーマッター**: Biome
 - **型チェック**: strict モード、strictNullChecks 有効
 - `noNonNullAssertion` ルールは無効化されている（EXIF 処理で `!` 演算子を使用するため）
-- **JSX**: Astro コンポーネントは `class=`、React コンポーネントは `className=`
+- **クラス指定**: Astro コンポーネントでは `class=` を使う

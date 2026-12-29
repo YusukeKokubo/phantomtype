@@ -3,7 +3,6 @@
     "includes": [
       "src/**",
       "generatePics/**",
-      "!!src/legacy",
       "!!src/yusuke",
       "!!src/components",
       "!**/*.md",

@@ -6,8 +6,5 @@ export default defineConfig({
   trailingSlash: 'never',
   vite: {
     plugins: [tailwindcss()],
-    optimizeDeps: {
-      entries: ["./src/**/*.{astro,ts,js}", "!./src/legacy/**/*"],
-    },
   },
 })

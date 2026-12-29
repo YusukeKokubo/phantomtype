@@ -22,7 +22,7 @@ npm run generatePics
 
 ## ディレクトリ構造
 
-独立した Node.js プロジェクト（専用の `package.json` を持つ）。メインロジックは `index.ts` 1ファイル。
+独立した Node.js プロジェクト（専用の `package.json` を持つ）。メインロジックは `index.ts` 1ファイル。Node.js の型除去機能で TypeScript を直接実行するため、`ts-node` やビルドは不要（型チェックは行われない）。
 
 ## 注意事項
 
