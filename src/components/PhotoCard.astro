@@ -12,7 +12,7 @@ interface Props {
 const { photo, city, priority = false } = Astro.props
 
 const e = photo.exif
-const { width, height } = calcSize(e, 1000, 1000)
+const { width, height } = calcSize(photo.image, 1000, 1000)
 const photoId = encodeURIComponent(photo.filename)
 ---
 

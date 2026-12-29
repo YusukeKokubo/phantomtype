@@ -14,7 +14,7 @@ const formatMonth = (date: string) => date.slice(0, 7).replace("-", ".")
 ---
 
 <div class="max-w-3xl mx-auto px-4 pt-4 flex flex-col gap-3">
-  {careers.map(({ title, date, endDate, image, color = "#6B7280", Content }) => (
+  {careers.map(({ title, date, endDate, url, image, color = "#6B7280", Content }) => (
     <details
       class="group bg-surface border border-border border-l-4 rounded-lg"
       style={`border-left-color: ${color}`}
@@ -26,7 +26,7 @@ const formatMonth = (date: string) => date.slice(0, 7).replace("-", ".")
         <span class="flex-1 min-w-0">
           <span class="block font-medium text-foreground">{title}</span>
           <span class="block text-sm text-text-secondary">
-            {formatMonth(date)} – {!endDate || endDate === "Now" ? "現在" : formatMonth(endDate)}
+            {formatMonth(date)} – {endDate ? formatMonth(endDate) : "現在"}
           </span>
         </span>
         <svg class="w-5 h-5 shrink-0 text-text-secondary transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,6 +34,7 @@ const formatMonth = (date: string) => date.slice(0, 7).replace("-", ".")
         </svg>
       </summary>
       <div data-career-body class="p-6 border-t border-border prose dark:prose-invert max-w-none [&>:first-child]:mt-0">
+        {url && <p><a href={url}>{new URL(url).host}</a></p>}
         <Content />
       </div>
     </details>

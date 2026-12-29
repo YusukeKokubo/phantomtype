@@ -3,8 +3,6 @@ import ExifReader from "exifreader"
 import sharp from "sharp"
 
 export type Exif = {
-  ImageWidth: number
-  ImageLength: number
   Make: string
   Model: string
   DateTimeOriginal: string
@@ -50,17 +48,15 @@ if (nfdPaths.length > 0)
   throw new Error(`ファイル名を NFC に直してください:\n${nfdPaths.join("\n")}`)
 
 async function readExif(path: string): Promise<Exif | null> {
-  const { exif, file } = await ExifReader.load(path, {
+  const { exif } = await ExifReader.load(path, {
     expanded: true,
     async: true,
   })
-  if (!exif || !file) {
+  if (!exif) {
     console.warn(`EXIF がないため表示されません: ${path}`)
     return null
   }
   return {
-    ImageWidth: file["Image Width"]?.value!,
-    ImageLength: file["Image Height"]?.value!,
     Make: exif.Make?.description ?? "",
     Model: exif.Model?.description ?? "",
     DateTimeOriginal: exif.DateTimeOriginal?.description ?? "",
@@ -89,6 +85,7 @@ function formatTakenAt(dateTime: string): string {
 
 async function createLqip(path: string): Promise<string> {
   const buffer = await sharp(path)
+    .autoOrient()
     .resize(20, undefined, { withoutEnlargement: true })
     .blur(2)
     .webp({ quality: 20 })

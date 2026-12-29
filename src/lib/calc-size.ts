@@ -1,16 +1,14 @@
-import type { Exif } from "./photos"
+import type { ImageMetadata } from "astro"
 
 /**
  * Fit image dimensions within a bounding box while preserving aspect ratio.
  */
 export function calcSize(
-  exif: Exif,
+  image: ImageMetadata,
   maxWidth: number,
   maxHeight: number,
 ): { width: number; height: number } {
-  const width = exif.ImageWidth
-  const height = exif.ImageLength
-  const aspectRatio = width / height
+  const aspectRatio = image.width / image.height
 
   let newWidth = maxWidth
   let newHeight = maxWidth / aspectRatio

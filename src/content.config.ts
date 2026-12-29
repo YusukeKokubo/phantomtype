@@ -7,6 +7,7 @@ const careerCollection = defineCollection({
     date: z.string(),
     endDate: z.string().optional(),
     title: z.string(),
+    url: z.string().optional(),
     image: z.string().optional(),
     color: z.string().optional(),
   }),

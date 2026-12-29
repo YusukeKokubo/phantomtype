@@ -72,8 +72,9 @@ Astro のファイルベースルーティング（`src/pages/`）:
 ```yaml
 ---
 date: "YYYY-MM-DD"       # 開始日（必須）
-endDate: "YYYY-MM-DD"    # 終了日（省略可、"Now" で現在）
+endDate: "YYYY-MM-DD"    # 終了日（省略すると「現在」と表示される）
 title: "会社名"           # 表示タイトル（必須）
+url: "https://..."        # 会社やサービスのサイト（省略可）
 image: "/yusuke/xxx.webp" # ロゴ画像パス（省略可）
 color: "#RRGGBB"          # カード左端の線の色（省略可）
 ---

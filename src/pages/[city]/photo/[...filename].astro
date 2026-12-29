@@ -28,7 +28,7 @@ const { photo, prevPhoto, nextPhoto } = Astro.props
 const { city } = Astro.params
 
 const exif = photo.exif
-const { width, height } = calcSize(exif, 1920, 1080)
+const { width, height } = calcSize(photo.image, 1920, 1080)
 
 const details = [
   ["場所", photo.location],
