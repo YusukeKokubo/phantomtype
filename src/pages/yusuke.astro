@@ -234,8 +234,6 @@ const writingYearGroups = [...writingByYear.entries()]
     function init() {
       const modal = document.getElementById("yusuke-modal") as HTMLDialogElement
       if (!modal) return
-      const modalTitle = document.getElementById("yusuke-modal-title")!
-      const modalBody = document.getElementById("yusuke-modal-body")!
 
       function closeModal() {
         modal.style.opacity = "0"
@@ -249,25 +247,25 @@ const writingYearGroups = [...writingByYear.entries()]
         }, 200)
       }
 
-      document.addEventListener("click", (e) => {
-        const btn = (e.target as Element).closest<HTMLElement>("[data-modal-id]")
-        if (!btn) return
-        const id = btn.dataset.modalId!
-        const title = btn.dataset.modalTitle!
-        const content = document.getElementById(id)
-        if (!content) return
-        modalTitle.textContent = title
-        modalBody.innerHTML = content.innerHTML
-        for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
-        modal.showModal()
-      })
-
       document.getElementById("yusuke-modal-close")!.addEventListener("click", closeModal)
 
       modal.addEventListener("click", (e) => {
         if (e.target === modal) closeModal()
       })
     }
+
+    // document はページ遷移後も残るため、init の外で1回だけ登録する
+    document.addEventListener("click", (e) => {
+      const btn = (e.target as Element).closest<HTMLElement>("[data-modal-id]")
+      if (!btn) return
+      const content = document.getElementById(btn.dataset.modalId!)
+      if (!content) return
+      const modalBody = document.getElementById("yusuke-modal-body")!
+      document.getElementById("yusuke-modal-title")!.textContent = btn.dataset.modalTitle!
+      modalBody.innerHTML = content.innerHTML
+      for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
+      ;(document.getElementById("yusuke-modal") as HTMLDialogElement).showModal()
+    })
 
     document.addEventListener("astro:page-load", init)
   </script>

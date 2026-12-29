@@ -184,22 +184,12 @@ const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
     </article>
   </main>
 <script>
-  function setupKeyNav() {
-    const handler = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.key === "ArrowLeft") {
-        (document.getElementById("nav-prev") as HTMLAnchorElement | null)?.click()
-      } else if (e.key === "ArrowRight") {
-        (document.getElementById("nav-next") as HTMLAnchorElement | null)?.click()
-      }
-    }
-    document.addEventListener("keydown", handler)
-    document.addEventListener("astro:before-swap", () => {
-      document.removeEventListener("keydown", handler)
-    }, { once: true })
-  }
-  setupKeyNav()
-  document.addEventListener("astro:page-load", setupKeyNav)
+  // document はページ遷移後も残るため、ここで1回だけ登録する
+  document.addEventListener("keydown", (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+    if (e.key === "ArrowLeft") document.getElementById("nav-prev")?.click()
+    else if (e.key === "ArrowRight") document.getElementById("nav-next")?.click()
+  })
 
   function markCachedLqipImages() {
     document.querySelectorAll<HTMLImageElement>("img[data-lqip]:not([data-lqip-loaded])").forEach((img) => {
