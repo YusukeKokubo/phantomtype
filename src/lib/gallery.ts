@@ -60,7 +60,7 @@ export function toGalleryPhotos(photos: Photo[]): Promise<GalleryPhoto[]> {
         lqip: photo.lqip,
         alt: `${photo.city} ${photo.name}の写真`,
         thumb: (await getImage({ src: photo.image, width: 96 })).src,
-        card: await picture(photo, [800, 1200], 1000, 1000),
+        card: await picture(photo, [800, 1200, 1920], 1000, 1000),
         full: await picture(photo, [1200, 1920], 1920, 1080),
       }
     }),

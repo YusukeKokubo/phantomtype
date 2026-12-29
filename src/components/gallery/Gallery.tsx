@@ -26,6 +26,13 @@ const sizes = [
   { value: "small", label: "小" },
 ] as const
 
+// input.css の .photo-columns の列数と合わせる
+const imageSizes = {
+  large: "100vw",
+  medium: "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
+  small: "(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw",
+}
+
 function toOptions(values: string[]): Option[] {
   return [...new Set(values)]
     .filter((value) => value !== "")
@@ -199,6 +206,7 @@ export default function Gallery(props: { photos: GalleryPhoto[] }) {
           {(photo, index) => (
             <PhotoCard
               photo={photo}
+              sizes={imageSizes[size().value]}
               priority={photo === props.photos[0]}
               onOpen={() => open(index())}
             />

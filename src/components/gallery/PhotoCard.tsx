@@ -2,6 +2,8 @@ import type { GalleryPhoto } from "../../lib/gallery"
 
 export function PhotoCard(props: {
   photo: GalleryPhoto
+  /** 画面幅に対する表示幅。ブラウザが読み込む画像の大きさを決める */
+  sizes: string
   priority: boolean
   onOpen: () => void
 }) {
@@ -22,7 +24,7 @@ export function PhotoCard(props: {
         <img
           src={props.photo.card.src}
           srcset={props.photo.card.srcset}
-          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+          sizes={props.sizes}
           width={props.photo.card.width}
           height={props.photo.card.height}
           alt={props.photo.alt}
