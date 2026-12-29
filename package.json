@@ -26,12 +26,6 @@
     "solid-js": "^2.0.6",
     "tailwindcss": "^4.3.5"
   },
-  "overrides": {
-    "@astrojs/astro2tsx": {
-      "@emnapi/core": "2.0.0-beta.3",
-      "@emnapi/runtime": "2.0.0-beta.3"
-    }
-  },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
     "@biomejs/biome": "2.6.12",

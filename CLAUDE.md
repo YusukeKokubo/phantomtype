@@ -1,10 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## プロジェクト概要
-
-Astro + Cloudflare Workers Assets で構築された日本の写真ギャラリーサイト。都市ごとに整理された写真を静的生成（SSG）で表示します。
+Astro + Cloudflare Workers Assets で作った、日本の写真ギャラリーサイト（https://phantomtype.com）。全ページを静的生成する。
 
 ## 開発コマンド
 
@@ -18,91 +14,26 @@ npm run typecheck    # 型チェック（.astro を含む）
 npm run deploy       # 型チェック → ビルド → Cloudflare へデプロイ（wrangler deploy）
 ```
 
-### 写真の追加
+自動テストはない。変更したら `npm run lint` と `npm run typecheck` を実行し、ページの表示や生成に関わる変更では `npm run build` も実行する。
 
-`src/assets/pics/[city]/[location]/` に JPG を置く。EXIF と LQIP はビルド時に `src/lib/photos.ts` が読み取るため、ほかの操作は不要。ファイル名が英数字だけの写真は、タイトルと alt に `[location]` の名前が使われる。EXIF のない写真は一覧に表示されず、ビルドのログにファイル名が出る。
+## 写真
 
-## アーキテクチャ
+- `src/assets/pics/[city]/[location]/` に JPG を置く。EXIF と LQIP はビルド時に `src/lib/photos.ts` が読み取るため、ほかの操作は不要
+- 写真は gitignore 対象。新しい clone や worktree には含まれず、1枚もないとビルドが止まる
+- ファイル名が英数字だけの写真は、タイトルと alt に `[location]` の名前が使われる
+- EXIF のない写真は一覧に表示されず、ビルドのログにファイル名が出る
+- ファイル名は NFC にする。Cloudflare は NFC の URL で配信するため、NFD だと本番で 500 エラーになる。NFD のファイルがあるとビルドが止まる
 
-### ディレクトリ構造
+## Yusuke ページのコンテンツ
 
-- `src/` - Astro アプリケーション
-  - `pages/` - ファイルベースルーティング（`.astro` ファイル）
-  - `layouts/` - 共通レイアウト（`BaseLayout.astro` が OGP・フォント・Tailwind を管理）
-  - `components/` - 共通 Astro コンポーネント
-  - `content/` - Content Collections（career / notes の MD ファイル）
-  - `content.config.ts` - コレクション定義（glob loader + Zod スキーマ）
-  - `styles/` - Tailwind CSS 入力ファイル（`input.css`）
-  - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
-    - `CareerList.astro` - キャリアの一覧（開閉式）
-    - `personal-data.ts` - パーソナルのデータ（TS 配列）
-    - `blog.ts` - 外部ブログ記事のデータ（日付・タイトル・URL を1行で追加する。新しいサイトは `icons` にも登録する）
-    - `utils.ts` - 日付整形
-- `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
-- `public/` - 静的アセット
-- `astro.config.mjs` - Astro 設定ファイル（`site` が OGP の絶対 URL に使われる）
-- `wrangler.jsonc` - Wrangler 設定（`assets.directory: ./dist`、`html_handling` で末尾スラッシュなしの URL に統一）
+- キャリア: `src/content/career/*.md`。項目は `src/content.config.ts` を参照。`endDate` を省くと「現在」と表示される。`color` はカード左端の線の色。本文は必須で、一覧の行を開くと表示される
+- メモ: `src/content/notes/*.md`。`/yusuke/notes/:slug` で公開される
+- 外部ブログ記事: `src/yusuke/blog.ts` に1行で追加する。新しいサイトは `icons` にも登録する
+- パーソナル: `src/yusuke/personal-data.ts`
 
-### ルーティング構造
+## 実装上の決まり
 
-Astro のファイルベースルーティング（`src/pages/`）:
-
-- `index.astro` → `/` — ホームページ（都市選択）
-- `yusuke.astro` → `/yusuke` — About ページ
-- `[city].astro` → `/:city` — 都市ギャラリーページ（`getStaticPaths` で `src/lib/photos.ts` のデータから生成）
-- `[city]/photo/[...filename].astro` → `/:city/photo/:filename` — 写真詳細・EXIF ページ
-- `404.astro` → カスタム 404
-
-`[...filename]` の rest パラメータは `.jpg` 等の拡張子付きファイル名をマッチさせるため必要（`[filename]` では拡張子付きをマッチできない）。
-
-### データフロー
-
-1. 写真ファイルを `src/assets/pics/[city]/[location]/[filename].jpg` に配置
-2. `src/lib/photos.ts` がビルド時に EXIF と LQIP を抽出し、都市ごとに撮影日時順で並べる（型もこのファイルにある）
-3. `[city].astro` / `[city]/photo/[...filename].astro` が `src/lib/photos.ts` のデータからページを作り、`<Image>` で WebP/AVIF をビルド時生成
-4. `npm run build` で Astro ビルドを実行し、`dist/` に HTML + 最適化画像を出力
-5. `wrangler deploy` で Cloudflare Workers Assets にアップロード
-
-**注意**: macOS は日本語ファイル名を NFD 形式で保存する場合がある。Cloudflare Workers Assets は NFC の URL でマッチングするため、NFD ファイル名は本番環境で 500 エラーになる。NFD のファイル名があると `src/lib/photos.ts` がビルドを止めるので、表示されたファイルを NFC に直す。
-
-### Content Collections（career）
-
-`src/content/career/*.md` に MD ファイルを追加するだけでキャリアの一覧に表示される。フロントマター:
-
-```yaml
----
-date: "YYYY-MM-DD"       # 開始日（必須）
-endDate: "YYYY-MM-DD"    # 終了日（省略すると「現在」と表示される）
-title: "会社名"           # 表示タイトル（必須）
-url: "https://..."        # 会社やサービスのサイト（省略可）
-image: "/yusuke/xxx.webp" # ロゴ画像パス（省略可）
-color: "#RRGGBB"          # カード左端の線の色（省略可）
----
-本文（マークダウン、必須。一覧の行を開くと表示される）
-```
-
-### Yusuke ページの構造
-
-`CareerList.astro` が career を、`yusuke.astro` が notes を `getCollection()` でビルド時に取得し、`personal-data.ts` と `blog.ts` の TS 配列と合わせて静的 HTML を出力する。UI フレームワークは使わず、クライアント側の処理は `<script>` に素の TypeScript で書く。
-
-### URL エンコーディング
-
-- 画像 src（`<img src={...}>`）: `encodeURI()` — スペースを `%20` に変換、`/` はそのまま
-- パス生成（`href={...}`）: `encodeURIComponent()` — `/` も含めてすべてエンコード（ただしセグメント単位で適用）
-
-### 技術的詳細
-
-- **Astro**: SSG（`output: 'static'`）、`trailingSlash: 'never'`
-- **ページ遷移**: ブラウザ標準の `@view-transition`（`input.css`）を使う。`ClientRouter` は使わないため、`<script>` はページを開くたびに実行され、`astro:page-load` は発生しない
-- **Tailwind CSS v4**: `@tailwindcss/vite` を Vite プラグインとして使用（`vite.plugins` に設定）
-- **日本語ファイル名対応**: 日本語のファイル名やディレクトリ名が使用可能
-- **EXIF 自動抽出**: `src/lib/photos.ts` がビルド時に抽出
-
-### コードスタイル
-
-- **インデント**: スペース 2 個
-- **セミコロン**: 必要最小限(asNeeded)
-- **フォーマッター**: Biome
-- **型チェック**: strict モード、strictNullChecks 有効。`.astro` は `@astrojs/ts-content-mapper` 経由で `tsc` が検査する。`package.json` の `overrides` は、このパッケージが古い `@emnapi/runtime` を参照して動かなくなるのを防ぐためのもの
-- `noNonNullAssertion` ルールは無効化されている（EXIF 処理で `!` 演算子を使用するため）
-- **クラス指定**: Astro コンポーネントでは `class=` を使う
+- UI フレームワークは使わない。クライアント側の処理は `<script>` に素の TypeScript で書く
+- ページ遷移はブラウザ標準の `@view-transition` を使う。`ClientRouter` は使わないため、`<script>` はページを開くたびに実行され、`astro:page-load` は発生しない
+- リンクに写真のファイル名を入れるときは `encodeURIComponent()` を使う
+- URL は末尾スラッシュなしに統一する（`astro.config.mjs` の `trailingSlash` と `wrangler.jsonc` の `html_handling`）
