@@ -18,13 +18,9 @@ npm run typecheck    # 型チェック（.astro を含む）
 npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deploy）
 ```
 
-### 写真データの生成
+### 写真の追加
 
-```bash
-npm run generatePics
-```
-
-`src/assets/pics/` の JPG から EXIF と LQIP を抽出し、`public/pics.json` を生成する。写真を追加したら必ず実行し、`pics.json` をコミットする。Node.js の型除去機能で TypeScript を直接実行するため、Node 24（`.tool-versions`）が必要。
+`src/assets/pics/[city]/[location]/` に JPG を置く。EXIF と LQIP はビルド時に `src/lib/photos.ts` が読み取るため、ほかの操作は不要。EXIF のない写真は一覧に表示されず、ビルドのログにファイル名が出る。
 
 ## アーキテクチャ
 
@@ -45,10 +41,8 @@ npm run generatePics
 - `@types/` - TypeScript 型定義
 - `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
 - `public/` - 静的アセット
-  - `pics.json` - 自動生成される写真メタデータ（コミット対象）
 - `astro.config.mjs` - Astro 設定ファイル（`site` が OGP の絶対 URL に使われる）
 - `wrangler.jsonc` - Wrangler 設定（`assets.directory: ./dist`、`html_handling` で末尾スラッシュなしの URL に統一）
-- `generatePics/` - 写真データ生成スクリプト
 
 ### ルーティング構造
 
@@ -56,7 +50,7 @@ Astro のファイルベースルーティング（`src/pages/`）:
 
 - `index.astro` → `/` — ホームページ（都市選択）
 - `yusuke.astro` → `/yusuke` — About ページ
-- `[city].astro` → `/:city` — 都市ギャラリーページ（`getStaticPaths` で `pics.json` から生成）
+- `[city].astro` → `/:city` — 都市ギャラリーページ（`getStaticPaths` で `src/lib/photos.ts` のデータから生成）
 - `[city]/photo/[...filename].astro` → `/:city/photo/:filename` — 写真詳細・EXIF ページ
 - `404.astro` → カスタム 404
 
@@ -65,8 +59,8 @@ Astro のファイルベースルーティング（`src/pages/`）:
 ### データフロー
 
 1. 写真ファイルを `src/assets/pics/[city]/[location]/[filename].jpg` に配置
-2. `npm run generatePics` で `public/pics.json` を生成
-3. `[city].astro` / `[city]/photo/[...filename].astro` が `getStaticPaths()` 内で `pics.json` を読み込み、`<Image>` で WebP/AVIF をビルド時生成
+2. `src/lib/photos.ts` がビルド時に EXIF と LQIP を抽出
+3. `[city].astro` / `[city]/photo/[...filename].astro` が `src/lib/photos.ts` のデータからページを作り、`<Image>` で WebP/AVIF をビルド時生成
 4. `npm run build` で Astro ビルドを実行し、`dist/` に HTML + 最適化画像を出力
 5. `wrangler deploy` で Cloudflare Workers Assets にアップロード
 
@@ -104,7 +98,7 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 - **ページ遷移**: ブラウザ標準の `@view-transition`（`input.css`）を使う。`ClientRouter` は使わないため、`<script>` はページを開くたびに実行され、`astro:page-load` は発生しない
 - **Tailwind CSS v4**: `@tailwindcss/vite` を Vite プラグインとして使用（`vite.plugins` に設定）
 - **日本語ファイル名対応**: 日本語のファイル名やディレクトリ名が使用可能
-- **EXIF 自動抽出**: `generatePics/` スクリプトが抽出し `pics.json` に保存
+- **EXIF 自動抽出**: `src/lib/photos.ts` がビルド時に抽出
 
 ### コードスタイル
 

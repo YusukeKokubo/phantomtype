@@ -2,7 +2,6 @@
   "files": {
     "includes": [
       "src/**",
-      "generatePics/**",
       "!!src/yusuke",
       "!!src/components",
       "!**/*.md",

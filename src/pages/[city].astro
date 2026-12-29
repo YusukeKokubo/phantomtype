@@ -1,30 +1,28 @@
 ---
 import { getImage } from "astro:assets"
 import type { City, Photo } from "../../@types/Photo"
-import picsData from "../../public/pics.json"
 import CityNav from "../components/CityNav.astro"
 import Header from "../components/Header.astro"
 import PhotoCard from "../components/PhotoCard.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { OGP_WIDTH } from "../lib/image-config"
 import { loadImage } from "../lib/images"
+import { cities } from "../lib/photos"
 
 export function getStaticPaths() {
-  const cities = picsData as City[]
   return cities
     .filter((c) => c.city !== "yusuke")
     .map((cityData) => ({
       params: { city: cityData.city },
-      props: { cityData, cities },
+      props: { cityData },
     }))
 }
 
 interface Props {
   cityData: City
-  cities: City[]
 }
 
-const { cityData, cities } = Astro.props
+const { cityData } = Astro.props
 const { city } = Astro.params
 
 const examplePic = cityData.locations[0]?.pics[0]

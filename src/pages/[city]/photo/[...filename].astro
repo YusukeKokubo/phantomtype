@@ -1,15 +1,14 @@
 ---
 import { getImage, Image } from "astro:assets"
-import type { City, Photo } from "../../../../@types/Photo"
-import picsData from "../../../../public/pics.json"
+import type { Photo } from "../../../../@types/Photo"
 import Header from "../../../components/Header.astro"
 import BaseLayout from "../../../layouts/BaseLayout.astro"
 import { calcSize } from "../../../lib/calc-size"
 import { DETAIL_WIDTHS, OGP_WIDTH } from "../../../lib/image-config"
 import { loadImage } from "../../../lib/images"
+import { cities } from "../../../lib/photos"
 
 export function getStaticPaths() {
-  const cities = picsData as City[]
   return cities
     .filter((c) => c.city !== "yusuke")
     .flatMap((cityData) => {
@@ -22,7 +21,6 @@ export function getStaticPaths() {
         params: { city: cityData.city, filename: pic.filename },
         props: {
           photo: pic,
-          cities,
           prevPhoto: index > 0 ? allPics[index - 1] : null,
           nextPhoto: index < allPics.length - 1 ? allPics[index + 1] : null,
         },
@@ -32,12 +30,11 @@ export function getStaticPaths() {
 
 interface Props {
   photo: Photo
-  cities: City[]
   prevPhoto: Photo | null
   nextPhoto: Photo | null
 }
 
-const { photo, cities, prevPhoto, nextPhoto } = Astro.props
+const { photo, prevPhoto, nextPhoto } = Astro.props
 const { city } = Astro.params
 
 const name = photo.filename.substring(0, photo.filename.indexOf("."))
