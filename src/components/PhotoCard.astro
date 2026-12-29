@@ -12,7 +12,6 @@ interface Props {
 
 const { photo, city, priority = false } = Astro.props
 
-const name = photo.filename.substring(0, photo.filename.indexOf("."))
 const e = photo.exif
 const { width, height } = calcSize(e, 1000, 1000)
 const photoId = encodeURIComponent(photo.filename)
@@ -22,7 +21,7 @@ const photoId = encodeURIComponent(photo.filename)
   id={photoId}
   href={`/${city}/photo/${photoId}`}
   class="block relative h-max cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 break-inside-avoid mb-3 scroll-mt-4"
-  aria-label={`${city} ${name}の写真を見る`}
+  aria-label={`${city} ${photo.name}の写真を見る`}
   role="listitem"
 >
   <div class="relative overflow-hidden">
@@ -37,7 +36,7 @@ const photoId = encodeURIComponent(photo.filename)
       sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       width={width}
       height={height}
-      alt={`${city} ${name}の写真`}
+      alt={`${city} ${photo.name}の写真`}
       transition:name={`photo-${photo.filename}`}
       loading={priority ? "eager" : "lazy"}
       fetchpriority={priority ? "high" : "auto"}
@@ -49,7 +48,7 @@ const photoId = encodeURIComponent(photo.filename)
   <div class="p-2 text-xs font-light text-foreground absolute bottom-0 bg-surface-overlay">
     <div class="flex flex-col justify-start">
       <span class="uppercase tracking-wider text-foreground/70 mb-0.5">{photo.location}</span>
-      <span class="mb-0">{e.DateTimeOriginal}</span>
+      <span class="mb-0">{photo.takenAt}</span>
       <div class="flex gap-2">
         <span>{e.Make} {e.Model}</span>
         <span>{e.LensModel}</span>

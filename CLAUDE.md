@@ -15,12 +15,12 @@ npm run preview      # ビルド後のプレビュー
 npm run lint         # Lintチェック
 npm run lint:fix     # Lint自動修正
 npm run typecheck    # 型チェック（.astro を含む）
-npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deploy）
+npm run deploy       # 型チェック → ビルド → Cloudflare へデプロイ（wrangler deploy）
 ```
 
 ### 写真の追加
 
-`src/assets/pics/[city]/[location]/` に JPG を置く。EXIF と LQIP はビルド時に `src/lib/photos.ts` が読み取るため、ほかの操作は不要。EXIF のない写真は一覧に表示されず、ビルドのログにファイル名が出る。
+`src/assets/pics/[city]/[location]/` に JPG を置く。EXIF と LQIP はビルド時に `src/lib/photos.ts` が読み取るため、ほかの操作は不要。ファイル名が英数字だけの写真は、タイトルと alt に `[location]` の名前が使われる。EXIF のない写真は一覧に表示されず、ビルドのログにファイル名が出る。
 
 ## アーキテクチャ
 

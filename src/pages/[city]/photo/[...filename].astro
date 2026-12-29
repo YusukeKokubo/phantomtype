@@ -28,14 +28,13 @@ interface Props {
 const { photo, prevPhoto, nextPhoto } = Astro.props
 const { city } = Astro.params
 
-const name = photo.filename.substring(0, photo.filename.indexOf("."))
 const exif = photo.exif
 const { width, height } = calcSize(exif, 1920, 1080)
 ---
 
 <BaseLayout
-  title={`${name} | ${city.toUpperCase()} | PHANTOM TYPE`}
-  description={`${city} ${name}の写真`}
+  title={`${photo.name} | ${city.toUpperCase()} | PHANTOM TYPE`}
+  description={`${city} ${photo.name}の写真`}
   ogImage={photo.image}
 >
   <Header city={city} cities={cities} />
@@ -96,7 +95,7 @@ const { width, height } = calcSize(exif, 1920, 1080)
           sizes="(max-width: 1920px) 100vw, 1920px"
           width={width}
           height={height}
-          alt={`${city} ${name}の写真`}
+          alt={`${city} ${photo.name}の写真`}
           loading="eager"
           fetchpriority="high"
           class="relative w-full h-full block"
@@ -115,9 +114,15 @@ const { width, height } = calcSize(exif, 1920, 1080)
           <tbody>
             <tr class="border-b border-border">
               <th scope="row" class="text-text-secondary text-right pr-4">
+                場所
+              </th>
+              <td class="text-foreground">{photo.location}</td>
+            </tr>
+            <tr class="border-b border-border">
+              <th scope="row" class="text-text-secondary text-right pr-4">
                 撮影日時
               </th>
-              <td class="text-foreground">{exif.DateTimeOriginal}</td>
+              <td class="text-foreground">{photo.takenAt}</td>
             </tr>
             <tr class="border-b border-border">
               <th scope="row" class="text-text-secondary text-right pr-4">

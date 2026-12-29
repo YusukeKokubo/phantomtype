@@ -20,6 +20,10 @@ export type Photo = {
   filename: string
   city: string
   location: string
+  /** 表示名。ファイル名がカメラの連番（英数字だけ）なら場所の名前を使う */
+  name: string
+  /** 撮影日時（YYYY-MM-DD HH:mm） */
+  takenAt: string
   image: ImageMetadata
   lqip: string
   exif: Exif
@@ -72,6 +76,17 @@ async function readExif(path: string): Promise<Exif | null> {
   }
 }
 
+function displayName(filename: string, location: string): string {
+  const stem = filename.replace(/\.[^.]+$/, "")
+  return /^[\w().-]+$/.test(stem) ? location : stem
+}
+
+/** EXIF の "YYYY:MM:DD HH:mm:ss" を "YYYY-MM-DD HH:mm" にする */
+function formatTakenAt(dateTime: string): string {
+  const [date = "", time = ""] = dateTime.split(" ")
+  return `${date.replaceAll(":", "-")} ${time.slice(0, 5)}`
+}
+
 async function createLqip(path: string): Promise<string> {
   const buffer = await sharp(path)
     .resize(20, undefined, { withoutEnlargement: true })
@@ -91,7 +106,18 @@ const photos = (
       ]
       const path = `.${url}`
       const [exif, lqip] = await Promise.all([readExif(path), createLqip(path)])
-      return exif && { filename, city, location, image, exif, lqip }
+      return (
+        exif && {
+          filename,
+          city,
+          location,
+          name: displayName(filename, location),
+          takenAt: formatTakenAt(exif.DateTimeOriginal),
+          image,
+          exif,
+          lqip,
+        }
+      )
     }),
   )
 ).filter((p) => p !== null)
