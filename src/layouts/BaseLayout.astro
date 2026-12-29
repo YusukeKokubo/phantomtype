@@ -1,6 +1,5 @@
 ---
 import "../styles/input.css"
-import { ClientRouter } from "astro:transitions"
 
 export interface Props {
   title?: string
@@ -43,8 +42,6 @@ const resolvedOgUrl = new URL(Astro.url.pathname, Astro.site).href
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@yusuke_kokubo" />
     <meta name="twitter:image" content={resolvedOgImage} />
-
-    <ClientRouter />
   </head>
   <body>
     <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>

@@ -73,11 +73,6 @@ export class PhotoDialog {
     this.transition({ type: "open", index, savedScrollY: this.state.savedScrollY })
   }
 
-  destroy(): void {
-    window.removeEventListener("popstate", this.handlePopState)
-    this.dialog.remove()
-  }
-
   // ── プライベート ─────────────────────────────────────────
 
   private transition(next: State): void {

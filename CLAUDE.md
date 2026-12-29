@@ -100,7 +100,8 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 
 ### 技術的詳細
 
-- **Astro**: SSG（`output: 'static'`）、`trailingSlash: 'never'`、View Transitions 有効
+- **Astro**: SSG（`output: 'static'`）、`trailingSlash: 'never'`
+- **ページ遷移**: ブラウザ標準の `@view-transition`（`input.css`）を使う。`ClientRouter` は使わないため、`<script>` はページを開くたびに実行され、`astro:page-load` は発生しない
 - **Tailwind CSS v4**: `@tailwindcss/vite` を Vite プラグインとして使用（`vite.plugins` に設定）
 - **日本語ファイル名対応**: 日本語のファイル名やディレクトリ名が使用可能
 - **EXIF 自動抽出**: `generatePics/` スクリプトが抽出し `pics.json` に保存

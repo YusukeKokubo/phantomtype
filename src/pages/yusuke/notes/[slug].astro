@@ -41,8 +41,7 @@ const { Content } = await render(entry)
 
 <script>
   // 動画が複数ある note で同時に再生されないよう、画面に入っている動画だけを再生する
-  document.addEventListener("astro:page-load", () => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
@@ -56,5 +55,5 @@ const { Content } = await render(entry)
     for (const video of document.querySelectorAll("video[data-autoplay]")) {
       observer.observe(video)
     }
-  })
+  }
 </script>

@@ -76,20 +76,13 @@ const dialogPhotos = allPics.map(({ lqip: _, ...photo }) => photo)
   import { PhotoDialog } from "../components/PhotoDialog"
   import type { Photo } from "../../@types/Photo"
 
-  let instance: PhotoDialog | null = null
-
-  function markCachedLqipImages() {
-    document.querySelectorAll<HTMLImageElement>("img[data-lqip]:not([data-lqip-loaded])").forEach((img) => {
-      if (img.complete) img.dataset.lqipLoaded = ""
-    })
-  }
-
-  document.addEventListener("astro:page-load", () => {
-    markCachedLqipImages()
-    instance?.destroy()
-    const el = document.getElementById("gallery-data")
-    if (!el?.textContent) return
-    const { city, photos } = JSON.parse(el.textContent) as { city: string; photos: Photo[] }
-    instance = new PhotoDialog(photos, city)
+  document.querySelectorAll<HTMLImageElement>("img[data-lqip]").forEach((img) => {
+    if (img.complete) img.dataset.lqipLoaded = ""
   })
+
+  const { city, photos } = JSON.parse(document.getElementById("gallery-data")!.textContent!) as {
+    city: string
+    photos: Photo[]
+  }
+  new PhotoDialog(photos, city)
 </script>

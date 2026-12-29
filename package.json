@@ -16,7 +16,7 @@
     "generatePics": "node generatePics/index.ts",
     "lint": "biome check",
     "lint:fix": "biome check --fix --unsafe",
-    "typecheck": "tsc --noEmit --runExternalCode"
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",

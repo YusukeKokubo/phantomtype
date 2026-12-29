@@ -231,42 +231,34 @@ const writingYearGroups = [...writingByYear.entries()]
   </dialog>
 
   <script>
-    function init() {
-      const modal = document.getElementById("yusuke-modal") as HTMLDialogElement
-      if (!modal) return
+    const modal = document.getElementById("yusuke-modal") as HTMLDialogElement
+    const modalTitle = document.getElementById("yusuke-modal-title")!
+    const modalBody = document.getElementById("yusuke-modal-body")!
 
-      function closeModal() {
-        modal.style.opacity = "0"
-        modal.style.transform = "scale(0.95)"
+    function closeModal() {
+      modal.style.opacity = "0"
+      modal.style.transform = "scale(0.95)"
+      setTimeout(() => {
+        modal.close()
         setTimeout(() => {
-          modal.close()
-          setTimeout(() => {
-            modal.style.opacity = ""
-            modal.style.transform = ""
-          }, 50)
-        }, 200)
-      }
+          modal.style.opacity = ""
+          modal.style.transform = ""
+        }, 50)
+      }, 200)
+    }
 
-      document.getElementById("yusuke-modal-close")!.addEventListener("click", closeModal)
-
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal()
+    for (const btn of document.querySelectorAll<HTMLElement>("[data-modal-id]")) {
+      btn.addEventListener("click", () => {
+        modalTitle.textContent = btn.dataset.modalTitle!
+        modalBody.innerHTML = document.getElementById(btn.dataset.modalId!)!.innerHTML
+        for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
+        modal.showModal()
       })
     }
 
-    // document はページ遷移後も残るため、init の外で1回だけ登録する
-    document.addEventListener("click", (e) => {
-      const btn = (e.target as Element).closest<HTMLElement>("[data-modal-id]")
-      if (!btn) return
-      const content = document.getElementById(btn.dataset.modalId!)
-      if (!content) return
-      const modalBody = document.getElementById("yusuke-modal-body")!
-      document.getElementById("yusuke-modal-title")!.textContent = btn.dataset.modalTitle!
-      modalBody.innerHTML = content.innerHTML
-      for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
-      ;(document.getElementById("yusuke-modal") as HTMLDialogElement).showModal()
+    document.getElementById("yusuke-modal-close")!.addEventListener("click", closeModal)
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal()
     })
-
-    document.addEventListener("astro:page-load", init)
   </script>
 </BaseLayout>

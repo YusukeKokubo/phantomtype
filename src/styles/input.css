@@ -33,6 +33,13 @@
   }
 }
 
+/* Page transitions */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 /* Base Styles */
 body {
   font-family: var(--font-body);
