@@ -63,7 +63,7 @@ Astro のファイルベースルーティング（`src/pages/`）:
 4. `npm run build` で Astro ビルドを実行し、`dist/` に HTML + 最適化画像を出力
 5. `wrangler deploy` で Cloudflare Workers Assets にアップロード
 
-**注意**: macOS は日本語ファイル名を NFD 形式で保存する場合がある。Cloudflare Workers Assets は NFC の URL でマッチングするため、NFD ファイル名は本番環境で 500 エラーになる。写真追加後はデプロイ前に NFC を確認: `python3 -c "import os,unicodedata; [print(n) for r,d,f in os.walk('src/assets/pics') for n in d+f if n != unicodedata.normalize('NFC',n)]"` (出力なしなら OK)
+**注意**: macOS は日本語ファイル名を NFD 形式で保存する場合がある。Cloudflare Workers Assets は NFC の URL でマッチングするため、NFD ファイル名は本番環境で 500 エラーになる。NFD のファイル名があると `src/lib/photos.ts` がビルドを止めるので、表示されたファイルを NFC に直す。
 
 ### Content Collections（career）
 

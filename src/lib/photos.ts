@@ -40,6 +40,11 @@ const images = import.meta.glob<ImageMetadata>(
 if (Object.keys(images).length === 0)
   throw new Error("src/assets/pics に写真がありません")
 
+// Cloudflare は NFC の URL で配信するため、NFD のファイル名は本番で 500 エラーになる
+const nfdPaths = Object.keys(images).filter((p) => p !== p.normalize("NFC"))
+if (nfdPaths.length > 0)
+  throw new Error(`ファイル名を NFC に直してください:\n${nfdPaths.join("\n")}`)
+
 async function readExif(path: string): Promise<Exif | null> {
   const { exif, file } = await ExifReader.load(path, {
     expanded: true,
