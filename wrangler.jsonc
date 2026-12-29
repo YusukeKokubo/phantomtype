@@ -3,10 +3,9 @@
   "name": "phantomtype",
   "compatibility_date": "2025-08-03",
   "assets": {
-    "directory": "./dist"
-  },
-  "vars": {
-    "PUBLIC_HOST": "https://phantomtype.com"
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "phantomtype.com", "custom_domain": true }]
 }

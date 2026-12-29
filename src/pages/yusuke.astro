@@ -1,17 +1,11 @@
 ---
-export const prerender = true
-
-import { getCollection } from "astro:content"
+import { getCollection, render } from "astro:content"
 import type { TimelineEntry } from "../../@types/About"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog/index"
 import CareerStrip from "../yusuke/CareerStrip.astro"
 import { personalEntries } from "../yusuke/personal-data"
-import {
-  formatYearMonth,
-  getRelativeTime,
-  markdownToHtml,
-} from "../yusuke/utils"
+import { formatYearMonth, getRelativeTime } from "../yusuke/utils"
 
 const today = new Date()
 
@@ -28,15 +22,16 @@ const careerEntries: TimelineEntry[] = sorted.map((entry) => ({
   color: entry.data.color,
 }))
 
-// Pre-render career detail markdown for modals
-const careerDetails = sorted
-  .filter((entry) => entry.body)
-  .map((entry) => ({
-    modalId: `career-detail-${entry.data.date}`,
-    title: entry.data.title,
-    date: entry.data.date,
-    html: markdownToHtml(entry.body ?? ""),
-  }))
+const careerDetails = await Promise.all(
+  sorted
+    .filter((entry) => entry.body)
+    .map(async (entry) => ({
+      modalId: `career-detail-${entry.data.date}`,
+      title: entry.data.title,
+      date: entry.data.date,
+      Content: (await render(entry)).Content,
+    })),
+)
 
 const modalIds: Record<string, string> = Object.fromEntries(
   careerDetails.map((d) => [`${d.date}-${d.title}`, d.modalId]),
@@ -117,52 +112,27 @@ const writingYearGroups = [...writingByYear.entries()]
       <div class="max-w-3xl mx-auto px-4">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {personalEntries.map((entry) => (
-            entry.url ? (
-              <a
-                href={entry.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
-                  {entry.image ? (
-                    <div class="w-full aspect-video overflow-hidden bg-surface-variant">
-                      <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                  ) : entry.imageText && (
-                    <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
-                      <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
-                    </div>
-                  )}
-                  <div class="p-4 flex flex-col gap-2 flex-1">
-                    <div class="font-medium text-lg">{entry.title}</div>
-                    {entry.description && (
-                      <div class="text-sm text-text-secondary line-clamp-2">{entry.description}</div>
-                    )}
+            <a
+              href={entry.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                {entry.image ? (
+                  <div class="w-full aspect-video overflow-hidden bg-surface-variant">
+                    <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
                   </div>
-                </div>
-              </a>
-            ) : (
-              <div>
-                <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden">
-                  {entry.image ? (
-                    <div class="w-full aspect-video overflow-hidden bg-surface-variant">
-                      <img src={entry.image} alt={entry.title} class="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                  ) : entry.imageText && (
-                    <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
-                      <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
-                    </div>
-                  )}
-                  <div class="p-4 flex flex-col gap-2 flex-1">
-                    <div class="font-medium text-lg">{entry.title}</div>
-                    {entry.description && (
-                      <div class="text-sm text-text-secondary line-clamp-2">{entry.description}</div>
-                    )}
+                ) : entry.imageText && (
+                  <div class="w-full aspect-video overflow-hidden bg-surface-variant flex items-center justify-center">
+                    <span class="text-3xl font-bold text-foreground">{entry.imageText}</span>
                   </div>
+                )}
+                <div class="p-4 flex flex-col gap-2 flex-1">
+                  <div class="font-medium text-lg">{entry.title}</div>
                 </div>
               </div>
-            )
+            </a>
           ))}
         </div>
       </div>
@@ -229,9 +199,11 @@ const writingYearGroups = [...writingByYear.entries()]
   </main>
 
   <!-- Pre-rendered career detail content for modals -->
-  {careerDetails.map(({ modalId, html }) => (
+  {careerDetails.map(({ modalId, Content }) => (
     <div id={modalId} hidden>
-      <div class="p-6 text-foreground" set:html={html} />
+      <div class="p-6 prose dark:prose-invert max-w-none">
+        <Content />
+      </div>
     </div>
   ))}
 
@@ -286,6 +258,7 @@ const writingYearGroups = [...writingByYear.entries()]
         if (!content) return
         modalTitle.textContent = title
         modalBody.innerHTML = content.innerHTML
+        for (const link of modalBody.querySelectorAll("a")) link.target = "_blank"
         modal.showModal()
       })
 

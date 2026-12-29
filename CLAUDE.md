@@ -19,7 +19,11 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
 
 ### 写真データの生成
 
-`generatePics/` ディレクトリのスクリプトを使用します。詳細は `generatePics/CLAUDE.md` を参照してください。
+```bash
+npm run generatePics
+```
+
+`src/assets/pics/` の JPG から EXIF と LQIP を抽出し、`public/pics.json` を生成する。写真を追加したら必ず実行し、`pics.json` をコミットする。Node.js の型除去機能で TypeScript を直接実行するため、Node 24（`.tool-versions`）が必要。
 
 ## アーキテクチャ
 
@@ -31,21 +35,19 @@ npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deplo
   - `components/` - 共通 Astro コンポーネント
   - `content/` - Content Collections（career / values / notes の MD ファイル）
   - `content.config.ts` - コレクション定義（glob loader + Zod スキーマ）
-  - `middleware.ts` - トレイリングスラッシュの 301 リダイレクト（dev のみ有効）
   - `styles/` - Tailwind CSS 入力ファイル（`input.css`）
   - `yusuke/` - Yusuke ページの Astro コンポーネントとデータ
-    - `CareerStrip.astro` / `Timeline.astro` - キャリア表示
+    - `CareerStrip.astro` - キャリア表示
     - `personal-data.ts` - パーソナルのデータ（TS 配列）
     - `blog/` - 外部ブログ記事のデータ（TS 配列）
-    - `utils.ts` - 日付整形・Markdown 変換
+    - `utils.ts` - 日付整形
 - `@types/` - TypeScript 型定義
 - `src/assets/pics/` - 写真ファイル（都市/ロケーション/ファイル名の階層構造、gitignore 対象）
 - `public/` - 静的アセット
   - `pics.json` - 自動生成される写真メタデータ（コミット対象）
-- `astro.config.mjs` - Astro 設定ファイル
-- `wrangler.jsonc` - Wrangler 設定（`assets.directory: ./dist`）
-- `generatePics/` - 写真データ生成スクリプト（独立したプロジェクト、詳細は `generatePics/CLAUDE.md` を参照）
-- `plans/` - 設計・移行計画ドキュメント
+- `astro.config.mjs` - Astro 設定ファイル（`site` が OGP の絶対 URL に使われる）
+- `wrangler.jsonc` - Wrangler 設定（`assets.directory: ./dist`、`html_handling` で末尾スラッシュなしの URL に統一）
+- `generatePics/` - 写真データ生成スクリプト
 
 ### ルーティング構造
 
@@ -62,7 +64,7 @@ Astro のファイルベースルーティング（`src/pages/`）:
 ### データフロー
 
 1. 写真ファイルを `src/assets/pics/[city]/[location]/[filename].jpg` に配置
-2. `generatePics/` スクリプトで `public/pics.json` を生成（詳細は `generatePics/CLAUDE.md` を参照）
+2. `npm run generatePics` で `public/pics.json` を生成
 3. `[city].astro` / `[city]/photo/[...filename].astro` が `getStaticPaths()` 内で `pics.json` を読み込み、`<Image>` で WebP/AVIF をビルド時生成
 4. `npm run build` で Astro ビルドを実行し、`dist/` に HTML + 最適化画像を出力
 5. `wrangler deploy` で Cloudflare Workers Assets にアップロード
@@ -84,7 +86,7 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 本文（マークダウン）
 ```
 
-values は `src/content/values/values.md` の本文がそのまま表示される（フロントマター不要）。
+`src/content/values/values.md` は現在どのページにも表示していない。
 
 ### Yusuke ページの構造
 

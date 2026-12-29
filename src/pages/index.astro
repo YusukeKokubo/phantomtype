@@ -1,6 +1,4 @@
 ---
-export const prerender = true
-
 import { Image } from "astro:assets"
 import type { City } from "../../@types/Photo"
 import picsData from "../../public/pics.json"
@@ -12,7 +10,6 @@ const cities = picsData as City[]
 ---
 
 <BaseLayout>
-    <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
     <div
         class="absolute w-screen h-screen top-0"
         role="presentation"

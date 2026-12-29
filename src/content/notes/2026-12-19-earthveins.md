@@ -3,7 +3,7 @@ date: "2026-12-19"
 title: "3D 地球儀で歴史をたどるクイズアプリ「地脈 Earthveins」を作った"
 ---
 
-![地脈 Earthveins](/yusuke/notes/earthveins.jpg)
+![地脈 Earthveins](/yusuke/earthveins.jpg)
 
 3D の地球儀の上で、歴史の出来事と地形のつながりをたどるクイズアプリ「地脈 Earthveins」を作った。ブラウザで開けばそのまま遊べる。
 

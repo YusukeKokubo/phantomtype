@@ -1,6 +1,4 @@
 ---
-export const prerender = true
-
 import { getImage, Image } from "astro:assets"
 import type { City, Photo } from "../../../../@types/Photo"
 import picsData from "../../../../public/pics.json"
@@ -46,22 +44,17 @@ const name = photo.filename.substring(0, photo.filename.indexOf("."))
 const exif = photo.exif
 const { width, height } = calcSize(exif, 1920, 1080)
 
-const publicHost = import.meta.env.PUBLIC_HOST || ""
 const image = await loadImage(photo.url)
 const og = await getImage({ src: image, width: OGP_WIDTH, format: "webp" })
-const ogImage = `${publicHost}${og.src}`
-const ogUrl = `${publicHost}/${city}/photo/${encodeURIComponent(photo.filename)}`
 ---
 
 <BaseLayout
   title={`${name} | ${city.toUpperCase()} | PHANTOM TYPE`}
   description={`${city} ${name}の写真`}
-  ogImage={ogImage}
-  ogUrl={ogUrl}
+  ogImage={og.src}
   ogImageWidth={String(width)}
   ogImageHeight={String(height)}
 >
-  <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
   <Header city={city} cities={cities} />
   <main id="main-content" class="px-4 py-3 flex flex-col gap-3">
     <nav aria-label="ナビゲーション" class="flex items-center justify-between">

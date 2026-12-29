@@ -1,6 +1,4 @@
 ---
-export const prerender = true
-
 import { getImage } from "astro:assets"
 import type { City, Photo } from "../../@types/Photo"
 import picsData from "../../public/pics.json"
@@ -29,7 +27,6 @@ interface Props {
 const { cityData, cities } = Astro.props
 const { city } = Astro.params
 
-const publicHost = import.meta.env.PUBLIC_HOST || ""
 const examplePic = cityData.locations[0]?.pics[0]
 let ogImage: string | undefined
 if (examplePic) {
@@ -39,9 +36,8 @@ if (examplePic) {
     width: OGP_WIDTH,
     format: "webp",
   })
-  ogImage = `${publicHost}${og.src}`
+  ogImage = og.src
 }
-const ogUrl = `${publicHost}/${city}`
 
 function byDatetime(a: Photo, b: Photo): number {
   return b.exif!.DateTimeOriginal < a.exif!.DateTimeOriginal ? 1 : -1
@@ -59,9 +55,7 @@ const dialogPhotos = allPics.map(({ lqip: _, ...photo }) => photo)
   title={`${city.toUpperCase()} | PHANTOM TYPE`}
   description={`${city} の写真ギャラリー`}
   ogImage={ogImage}
-  ogUrl={ogUrl}
 >
-  <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
   <div class="flex flex-col gap-8 mb-8">
     <Header city={city} cities={cities} />
     <main id="main-content" class="px-1 py-4">
