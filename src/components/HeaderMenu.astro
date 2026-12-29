@@ -1,0 +1,47 @@
+---
+import { Icon } from "./icons"
+
+interface Props {
+  id: string
+  /** ボタンの読み上げ用の名前 */
+  label: string
+  icon: "menu" | "sun"
+}
+
+const { id, label, icon } = Astro.props
+---
+
+<button
+  type="button"
+  popovertarget={id}
+  aria-label={label}
+  class="w-auto p-2 flex items-center gap-2 uppercase cursor-pointer"
+>
+  <slot name="trigger" />
+  <Icon name={icon} />
+</button>
+<div
+  id={id}
+  popover
+  class="header-menu min-w-40 p-1 border border-border rounded-xl bg-background text-foreground text-sm shadow-lg"
+>
+  <slot />
+</div>
+
+<style>
+  /* 開いたボタンの下に、右端をそろえて置く */
+  .header-menu {
+    inset: auto;
+    margin: 0.25rem 0 0;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-inline;
+  }
+
+  /* 位置の指定に対応していないブラウザでは、画面の右上に置く */
+  @supports not (position-area: bottom) {
+    .header-menu {
+      top: 3rem;
+      right: 1rem;
+    }
+  }
+</style>

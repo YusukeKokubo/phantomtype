@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content"
-import ThemeMenu from "../components/ThemeMenu"
+import ThemeMenu from "../components/ThemeMenu.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { blogEntries } from "../yusuke/blog"
 import YusukeTabs from "../yusuke/YusukeTabs"
@@ -50,7 +50,7 @@ const writingYearGroups = [...writingByYear]
   <main id="main-content">
     <!-- Profile -->
     <div class="relative max-w-3xl mx-auto px-8 pt-16 pb-8">
-      <div class="absolute top-4 right-6"><ThemeMenu client:load /></div>
+      <div class="absolute top-4 right-6"><ThemeMenu /></div>
       <p>
         <img
           src="/yusuke/jikokuten.png"

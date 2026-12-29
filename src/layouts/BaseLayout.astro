@@ -1,8 +1,7 @@
 ---
 import { getImage } from "astro:assets"
-import { preferencesScript } from "@ui-sdk/core"
 import type { ImageMetadata } from "astro"
-import { colorScheme } from "../lib/preferences"
+import { COLOR_SCHEME_KEY } from "../lib/color-scheme"
 import "../styles/input.css"
 
 export interface Props {
@@ -35,7 +34,14 @@ const resolvedOgUrl = new URL(Astro.url.pathname, Astro.site).href
     <meta name="theme-color" content="black" />
     <title>{title}</title>
     <!-- 保存した配色を、最初の描画の前に適用する -->
-    <script is:inline set:html={preferencesScript([colorScheme])} />
+    <script is:inline define:vars={{ key: COLOR_SCHEME_KEY }}>
+      try {
+        const saved = localStorage.getItem(key)
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.colorScheme = saved
+        }
+      } catch {}
+    </script>
     <meta name="description" content={description} />
 
     <!-- Open Graph -->

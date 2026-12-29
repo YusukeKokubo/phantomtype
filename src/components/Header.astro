@@ -1,7 +1,7 @@
 ---
 import type { City } from "../lib/photos"
-import CityMenu from "./CityMenu"
-import ThemeMenu from "./ThemeMenu"
+import CityMenu from "./CityMenu.astro"
+import ThemeMenu from "./ThemeMenu.astro"
 
 interface Props {
   city: string
@@ -43,9 +43,9 @@ const { city, cities } = Astro.props
       }
     </div>
     <div class="md:hidden">
-      <CityMenu client:load city={city} cities={cities.map((c) => c.city)} />
+      <CityMenu city={city} cities={cities} />
     </div>
-    <ThemeMenu client:load />
+    <ThemeMenu />
   </div>
 </nav>
 

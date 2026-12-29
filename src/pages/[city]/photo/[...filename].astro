@@ -145,6 +145,8 @@ const details = [
   })
 
   document.addEventListener("keydown", (e) => {
+    // メニューを開いている間のキーは、メニューの操作にだけ使う
+    if (document.querySelector(":popover-open")) return
     if (e.key === "ArrowLeft") document.getElementById("nav-prev")?.click()
     else if (e.key === "ArrowRight") document.getElementById("nav-next")?.click()
     else if (e.key === "Escape") document.getElementById("nav-back")?.click()

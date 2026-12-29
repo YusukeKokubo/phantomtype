@@ -33,7 +33,7 @@ npm run deploy       # 型チェック → ビルド → Cloudflare へデプロ
 
 ## 実装上の決まり
 
-- 状態を持つ画面（写真の一覧とビューア、ヘッダーのメニュー、Yusuke ページのタブ）は、Solid 2.0 と ui-sdk（`@ui-sdk/solid`）で書く。それ以外は Astro で書き、小さな処理は `<script>` に素の TypeScript で書く
+- 状態を持つ画面（写真の一覧とビューア、Yusuke ページのタブ）は、Solid 2.0 と ui-sdk（`@ui-sdk/solid`）で書く。それ以外は Astro で書き（ヘッダーのメニューは標準の `popover`）、小さな処理は `<script>` に素の TypeScript で書く
 - ui-sdk はベータ版で、API が変わることがある。使い方は `node_modules/@ui-sdk/solid/docs/` で確かめ、更新したら画面の動きも確かめる
 - `input.css` で読み込む ui-sdk の `web.css` は、素の `a` と `code` にも見た目を付ける。サイト全体に及ばないよう、同じファイルで打ち消している
 - ビューアを開いている間は、URL を写真のページ（`/:city/photo/:filename`）に合わせる。再読み込みや共有では写真のページが開くため、両方のページを残す

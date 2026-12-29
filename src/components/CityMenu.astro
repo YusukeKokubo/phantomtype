@@ -1,0 +1,26 @@
+---
+import type { City } from "../lib/photos"
+import HeaderMenu from "./HeaderMenu.astro"
+
+interface Props {
+  city: string
+  cities: City[]
+}
+
+const { city, cities } = Astro.props
+---
+
+<HeaderMenu id="city-menu" label="都市を選ぶ" icon="menu">
+  <Fragment slot="trigger">{city}</Fragment>
+  {
+    cities.map((c) => (
+      <a
+        href={`/${c.city}`}
+        aria-current={c.city === city ? "page" : undefined}
+        class="block p-2 rounded-lg uppercase hover:bg-surface aria-[current=page]:font-bold"
+      >
+        {c.city}
+      </a>
+    ))
+  }
+</HeaderMenu>

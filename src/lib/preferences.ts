@@ -1,13 +1,4 @@
-import {
-  createColorScheme,
-  createLocalStorage,
-  createPreference,
-} from "@ui-sdk/core"
-
-export const colorScheme = createColorScheme({
-  storage: createLocalStorage("color-scheme"),
-  global: true,
-})
+import { createLocalStorage, createPreference } from "@ui-sdk/core"
 
 export const photoSize = createPreference({
   values: ["large", "medium", "small"],

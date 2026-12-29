@@ -191,7 +191,8 @@ export default function YusukeTabs(props: {
 }) {
   const [tab, setTab] = createSignal("career")
   onSettled(() => {
-    const hash = location.hash.slice(1)
+    // #notes は、タブに分ける前の Writing へのリンク
+    const hash = location.hash.slice(1).replace(/^notes$/, "writing")
     if (tabs.some((t) => t.value === hash)) setTab(hash)
   })
   return (

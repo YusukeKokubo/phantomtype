@@ -1,0 +1,38 @@
+---
+import { colorSchemes } from "../lib/color-scheme"
+import HeaderMenu from "./HeaderMenu.astro"
+---
+
+<HeaderMenu id="theme-menu" label="配色を選ぶ" icon="sun">
+  <fieldset data-color-schemes>
+    <legend class="sr-only">配色</legend>
+    {
+      colorSchemes.map(({ value, label }) => (
+        <label class="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-surface">
+          <input type="radio" name="color-scheme" value={value} />
+          {label}
+        </label>
+      ))
+    }
+  </fieldset>
+</HeaderMenu>
+
+<script>
+  import { COLOR_SCHEME_KEY } from "../lib/color-scheme"
+
+  const root = document.documentElement
+  const inputs = document.querySelectorAll<HTMLInputElement>(
+    "[data-color-schemes] input",
+  )
+  for (const input of inputs) {
+    input.checked = input.value === root.dataset.colorScheme
+    input.addEventListener("change", () => {
+      root.dataset.colorScheme = input.value
+      try {
+        localStorage.setItem(COLOR_SCHEME_KEY, input.value)
+      } catch {
+        // 保存できない設定のブラウザでは、このページの間だけ切り替える
+      }
+    })
+  }
+</script>
