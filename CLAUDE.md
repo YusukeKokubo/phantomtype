@@ -14,6 +14,7 @@ npm run build        # ビルド（astro build、dist/ に出力）
 npm run preview      # ビルド後のプレビュー
 npm run lint         # Lintチェック
 npm run lint:fix     # Lint自動修正
+npm run typecheck    # 型チェック（.astro を含む）
 npm run deploy       # ビルド → Cloudflare へデプロイ（wrangler deploy）
 ```
 
@@ -109,6 +110,6 @@ color: "#RRGGBB"          # カードのアクセントカラー（省略可）
 - **インデント**: スペース 2 個
 - **セミコロン**: 必要最小限(asNeeded)
 - **フォーマッター**: Biome
-- **型チェック**: strict モード、strictNullChecks 有効
+- **型チェック**: strict モード、strictNullChecks 有効。`.astro` は `@astrojs/ts-content-mapper` 経由で `tsc` が検査する。`package.json` の `overrides` は、このパッケージが古い `@emnapi/runtime` を参照して動かなくなるのを防ぐためのもの
 - `noNonNullAssertion` ルールは無効化されている（EXIF 処理で `!` 演算子を使用するため）
 - **クラス指定**: Astro コンポーネントでは `class=` を使う

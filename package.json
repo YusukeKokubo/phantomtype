@@ -15,13 +15,21 @@
     "deploy": "npm run build && wrangler deploy",
     "generatePics": "node generatePics/index.ts",
     "lint": "biome check",
-    "lint:fix": "biome check --fix --unsafe"
+    "lint:fix": "biome check --fix --unsafe",
+    "typecheck": "tsc --noEmit --runExternalCode"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
     "tailwindcss": "^4.3.5"
   },
+  "overrides": {
+    "@astrojs/astro2tsx": {
+      "@emnapi/core": "2.0.0-beta.3",
+      "@emnapi/runtime": "2.0.0-beta.3"
+    }
+  },
   "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@biomejs/biome": "2.6.12",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.4",

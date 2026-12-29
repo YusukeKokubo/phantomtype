@@ -7,5 +7,8 @@
     "resolveJsonModule": true,
     "incremental": true
   },
+  "contentMappers": [
+    { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }
+  ],
   "exclude": ["node_modules", "generatePics"]
 }
